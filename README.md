@@ -21,6 +21,9 @@ with words, and a voice that says who is calling.
   optional quiet hours.
 - **Easy to see:** Tokyo Night colors on true black, every text color at 7:1
   contrast or better, and Atkinson Hyperlegible, a font designed for low vision.
+- **Black ICE colors:** follows Newt Home. Type `ice on` at Newt Home's prompt and this app
+  uses the same neon cyan-on-black colors in dark mode; `ice off` goes back to Tokyo Night.
+  Light mode stays as it is.
 
 ## Privacy
 

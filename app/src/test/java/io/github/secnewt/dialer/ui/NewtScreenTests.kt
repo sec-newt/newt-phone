@@ -37,12 +37,13 @@ fun ComposeContentTestRule.renderScreen(
     terminal: Boolean = false,
     contrastFalseAlarm: String? = null,
     scrollTo: String? = null,
+    ice: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     setContent {
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-            NewtTheme(darkTheme = dark) {
+            NewtTheme(darkTheme = dark, palette = if (ice) io.github.secnewt.ui.NewtPalette.BLACK_ICE else io.github.secnewt.ui.NewtPalette.TOKYO) {
                 NewtLookTheme(if (terminal) NewtLook.TERMINAL else NewtLook.CLEAN, host = "phone") {
                     content()
                 }
