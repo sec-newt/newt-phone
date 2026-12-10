@@ -125,6 +125,19 @@ class CallingScreensTest {
     @Composable
     private fun Pad(number: String) = DialpadScreen(number, {}, contacts, onCall = {}, onBack = {})
 
+    /** Black ICE: the colors Newt Home shares with `ice on`. */
+    @Test
+    fun recentsIce() = composeRule.renderScreen("ice_recents_dark", dark = true, ice = true) { Recents() }
+
+    @Test
+    fun recentsIceTerminal() = composeRule.renderScreen("ice_terminal_recents_dark", dark = true, terminal = true, ice = true) { Recents() }
+
+    @Test
+    fun recentsIceLargestFont() = composeRule.renderScreen("ice_recents_dark_font200", dark = true, fontScale = 2f, ice = true) { Recents() }
+
+    @Test
+    fun dialpadIce() = composeRule.renderScreen("ice_dialpad_dark", dark = true, ice = true) { Pad("5550197731") }
+
     @Test
     fun recentsTerminalDark() = composeRule.renderScreen("terminal_recents_dark", dark = true, terminal = true) { Recents() }
 
