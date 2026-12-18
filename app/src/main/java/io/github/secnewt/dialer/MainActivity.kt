@@ -180,11 +180,16 @@ class MainActivity : ComponentActivity() {
     private var dndCalls by mutableStateOf(DndCalls.UNKNOWN)
     private var contactsMessage by mutableStateOf<String?>(null)
 
+    /** Small flags for the Favorites screen, such as whether the Do Not Disturb tip was read. */
+    private val favoritesPrefs by lazy { getSharedPreferences("favorites", MODE_PRIVATE) }
+    private var dndExplained by mutableStateOf(false)
+
     /** The mode waiting for the person to grant permissions. */
     private var pendingAnnounceMode: AnnounceMode? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        dndExplained = favoritesPrefs.getBoolean(DND_EXPLAINED, false)
         enableEdgeToEdge()
         handleRequest(intent)
         val roleManager = getSystemService(RoleManager::class.java)
@@ -340,6 +345,8 @@ class MainActivity : ComponentActivity() {
                                             onOpenContact = openContact,
                                             onCall = ::call,
                                             onOpenDndSettings = ::openDndSettings,
+                                            dndExplained = dndExplained,
+                                            onDndExplained = ::markDndExplained,
                                             message = contactsMessage,
                                             onContactAction = ::onContactAction,
                                         )
@@ -585,6 +592,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** The Do Not Disturb tip on Favorites was closed or acted on: from now on it's a one-line chip. */
+    private fun markDndExplained() {
+        dndExplained = true
+        favoritesPrefs.edit().putBoolean(DND_EXPLAINED, true).apply()
+    }
+
     private fun toggleStar(contact: Contact) {
         val starred = !contact.starred
         lifecycleScope.launch {
@@ -618,6 +631,7 @@ class MainActivity : ComponentActivity() {
                     .putExtra("finishActivityOnSaveCompleted", true),
                 "No contacts app was found.",
             )
+            action == NumberAction.REMOVE_FAVORITE -> if (contact.starred) toggleStar(contact)
             number != null -> onNumberAction(action, number)
         }
     }
@@ -647,8 +661,8 @@ class MainActivity : ComponentActivity() {
                 addRule(BlockRule.Number(number))
                 say("Blocked. To undo, open Settings, Block list.")
             }
-            // Handled by onContactAction, which knows the contact.
-            NumberAction.EDIT_CONTACT -> Unit
+            // Handled by onContactAction or the Favorites screen, which know the contact.
+            NumberAction.EDIT_CONTACT, NumberAction.OPEN_CONTACT, NumberAction.REMOVE_FAVORITE -> Unit
         }
     }
 
@@ -791,5 +805,9 @@ class MainActivity : ComponentActivity() {
                 store.saveBlockRules(merged)
             }
         }
+    }
+
+    private companion object {
+        const val DND_EXPLAINED = "dnd_explained"
     }
 }

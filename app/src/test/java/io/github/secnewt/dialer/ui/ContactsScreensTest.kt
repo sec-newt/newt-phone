@@ -26,12 +26,22 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityCheckOptions
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityChecker
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.github.takahirom.roborazzi.checkRoboAccessibility
 import io.github.secnewt.dialer.contacts.Contact
 import io.github.secnewt.dialer.contacts.DndCalls
 import io.github.secnewt.dialer.contacts.PhoneEntry
 import io.github.secnewt.ui.NewtTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import io.github.secnewt.dialer.contacts.Dnd
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -92,16 +102,29 @@ class ContactsScreensTest {
     }
 
     @Composable
-    private fun Favorites(dnd: DndCalls, list: List<Contact> = contacts, hasAccess: Boolean = true) =
+    private fun Favorites(
+        dnd: DndCalls,
+        list: List<Contact> = contacts,
+        hasAccess: Boolean = true,
+        dndExplained: Boolean = false,
+        onDndExplained: () -> Unit = {},
+        onOpenDndSettings: () -> Unit = {},
+        onOpenContact: (Contact) -> Unit = {},
+        onCall: (String) -> Unit = {},
+        onContactAction: (NumberAction, Contact, String?) -> Unit = { _, _, _ -> },
+    ) =
         FavoritesScreen(
             contacts = list,
             hasAccess = hasAccess,
             dnd = dnd,
             onOpenSettings = {},
             onAllowAccess = {},
-            onOpenContact = {},
-            onCall = {},
-            onOpenDndSettings = {},
+            onOpenContact = onOpenContact,
+            onCall = onCall,
+            onOpenDndSettings = onOpenDndSettings,
+            onContactAction = onContactAction,
+            dndExplained = dndExplained,
+            onDndExplained = onDndExplained,
         )
 
     @Composable
@@ -145,6 +168,30 @@ class ContactsScreensTest {
     @Test
     fun favoritesLargestFont() = render("favorites_dnd-contacts_light_font200", dark = false, fontScale = 2f) {
         WithTabs(Tab.FAVORITES) { Favorites(DndCalls.CONTACTS) }
+    }
+
+    @Test
+    fun favoritesDndChipDark() = render("favorites_dnd-none-chip_dark", dark = true) {
+        WithTabs(Tab.FAVORITES) { Favorites(DndCalls.NONE, dndExplained = true) }
+    }
+
+    @Test
+    fun favoritesDndChipLargestFont() = render("favorites_dnd-none-chip_dark_font200", dark = true, fontScale = 2f) {
+        WithTabs(Tab.FAVORITES) { Favorites(DndCalls.NONE, dndExplained = true) }
+    }
+
+    @Test
+    fun favoritesHoldMenuDark() {
+        composeRule.setContent {
+            NewtTheme(darkTheme = true) {
+                CompositionLocalProvider(LocalPhotoLoader provides fakePhotos) {
+                    WithTabs(Tab.FAVORITES) { Favorites(DndCalls.STARRED) }
+                }
+            }
+        }
+        composeRule.onNodeWithText("Alex Rivera").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Remove from favorites").assertIsDisplayed()
+        captureScreenRoboImage("build/screenshots/favorites_hold-menu_dark.png")
     }
 
     @Test
@@ -195,24 +242,105 @@ class ContactsScreensTest {
     }
 
     @Test
-    fun theCornerButtonOpensTheContactInsteadOfCalling() {
+    fun tilesHaveNoCornerButton() {
+        composeRule.setContent { NewtTheme(darkTheme = true) { Favorites(DndCalls.STARRED) } }
+        composeRule.onNodeWithContentDescription("Open Alex Rivera's contact").assertDoesNotExist()
+    }
+
+    @Test
+    fun holdingAFavoriteOffersOpenTextEditAndRemove() {
         val opened = mutableListOf<Long>()
+        val actions = mutableListOf<Triple<NumberAction, Long, String?>>()
         composeRule.setContent {
             NewtTheme(darkTheme = true) {
-                FavoritesScreen(
-                    contacts = contacts,
-                    hasAccess = true,
-                    dnd = DndCalls.STARRED,
-                    onOpenSettings = {},
-                    onAllowAccess = {},
+                Favorites(
+                    DndCalls.STARRED,
                     onOpenContact = { opened += it.id },
                     onCall = { error("should not call") },
-                    onOpenDndSettings = {},
+                    onContactAction = { a, c, n -> actions += Triple(a, c.id, n) },
                 )
             }
         }
-        composeRule.onNodeWithContentDescription("Open Alex Rivera's contact").performClick()
+        composeRule.onNodeWithText("Alex Rivera").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Send a text").assertIsDisplayed()
+        composeRule.onNodeWithText("Edit contact").assertIsDisplayed()
+        composeRule.onNodeWithText("Remove from favorites").performClick()
+        assertEquals(listOf(Triple(NumberAction.REMOVE_FAVORITE, 2L, "5550142290")), actions)
+
+        composeRule.onNodeWithText("Alex Rivera").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Open contact").performClick()
         assertEquals(listOf(2L), opened)
+    }
+
+    @Test
+    fun talkBackOffersTheHoldMenuAsActions() {
+        val actions = mutableListOf<NumberAction>()
+        var opened = 0
+        composeRule.setContent {
+            NewtTheme(darkTheme = true) {
+                Favorites(
+                    DndCalls.STARRED,
+                    onOpenContact = { opened++ },
+                    onContactAction = { a, _, _ -> actions += a },
+                )
+            }
+        }
+        val tile = composeRule.onNode(hasText("Alex Rivera") and hasClickAction(), useUnmergedTree = false)
+        val labels = tile.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
+        assertEquals(listOf("Open contact", "Send a text", "Edit contact", "Remove from favorites"), labels)
+        composeRule.runOnUiThread {
+            tile.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+                .forEach { it.action() }
+        }
+        assertEquals(1, opened)
+        assertEquals(listOf(NumberAction.MESSAGE, NumberAction.EDIT_CONTACT, NumberAction.REMOVE_FAVORITE), actions)
+    }
+
+    @Test
+    fun noDndNoteWhenFavoritesCanRing() {
+        listOf(DndCalls.STARRED, DndCalls.CONTACTS, DndCalls.ANYONE, DndCalls.UNKNOWN).forEach { dnd ->
+            assertFalse(Dnd.blocksFavorites(dnd))
+        }
+        composeRule.setContent { NewtTheme(darkTheme = true) { Favorites(DndCalls.CONTACTS) } }
+        composeRule.onNodeWithText("Do Not Disturb").assertDoesNotExist()
+        composeRule.onNodeWithText("Do Not Disturb blocks favorites").assertDoesNotExist()
+    }
+
+    @Test
+    fun theDndExplanationShowsOnceThenBecomesAChip() {
+        var explained by mutableStateOf(false)
+        var settingsOpened = 0
+        composeRule.setContent {
+            NewtTheme(darkTheme = true) {
+                Favorites(
+                    DndCalls.NONE,
+                    dndExplained = explained,
+                    onDndExplained = { explained = true },
+                    onOpenDndSettings = { settingsOpened++ },
+                )
+            }
+        }
+        composeRule.onNodeWithText("Open Do Not Disturb settings").assertIsDisplayed()
+        composeRule.onNodeWithText("Got it").performClick()
+        assertTrue(explained)
+        composeRule.onNodeWithText("Open Do Not Disturb settings").assertDoesNotExist()
+        composeRule.onNodeWithText("Do Not Disturb blocks favorites").performClick()
+        composeRule.onNodeWithText("Open settings").performClick()
+        assertEquals(1, settingsOpened)
+    }
+
+    @Test
+    fun openingDndSettingsFromTheCardAlsoCountsAsRead() {
+        var explained = false
+        var settingsOpened = 0
+        composeRule.setContent {
+            NewtTheme(darkTheme = true) {
+                Favorites(DndCalls.NONE, onDndExplained = { explained = true }, onOpenDndSettings = { settingsOpened++ })
+            }
+        }
+        composeRule.onNodeWithText("Open Do Not Disturb settings").performClick()
+        assertTrue(explained)
+        assertEquals(1, settingsOpened)
     }
 
     @Test

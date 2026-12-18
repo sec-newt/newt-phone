@@ -13,7 +13,10 @@ with words, and a voice that says who is calling.
 ## What it does
 
 - **Phone app:** dialpad, Recents, Favorites and Contacts, plus its own
-  incoming-call and in-call screens.
+  incoming-call and in-call screens. In Favorites, tap a tile to call; press and
+  hold it to open, text, edit or remove that person (TalkBack lists the same choices
+  as actions). A one-line note at the top shows only when Do Not Disturb would stop
+  favorites from ringing; tap it for the details.
 - **Spam screening, on the phone:** labels or silences new numbers, likely spam,
   hidden and copycat numbers, and keeps a block list. No lookup services, no internet.
 - **Caller announcement:** says "Call from Mom" (or the number) while it rings.

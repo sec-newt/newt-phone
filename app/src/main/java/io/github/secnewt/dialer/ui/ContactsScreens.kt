@@ -29,10 +29,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -53,7 +56,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -84,7 +89,10 @@ import io.github.secnewt.ui.TabHeader
 import io.github.secnewt.ui.StarOutline
 import io.github.secnewt.ui.newtContainerColor
 
-/** Starred contacts as a grid of photo tiles: tap a tile to call, or the corner button for details. */
+/**
+ * Starred contacts as a grid of photo tiles: tap a tile to call, hold it for more. Above them, a
+ * one-line chip only when Do Not Disturb would keep favorites from ringing.
+ */
 @Composable
 fun FavoritesScreen(
     contacts: List<Contact>,
@@ -97,9 +105,23 @@ fun FavoritesScreen(
     onOpenDndSettings: () -> Unit,
     message: String? = null,
     onContactAction: (NumberAction, Contact, String?) -> Unit = { _, _, _ -> },
+    /** The full Do Not Disturb explanation was read once; after that it's a chip. */
+    dndExplained: Boolean = false,
+    onDndExplained: () -> Unit = {},
 ) {
     val favorites = ContactList.favorites(contacts)
     val fullWidth: (LazyGridItemSpanScope) -> GridItemSpan = { GridItemSpan(it.maxLineSpan) }
+    var dndOpen by remember { mutableStateOf(false) }
+    if (dndOpen) {
+        DndDialog(
+            dnd,
+            onOpenDndSettings = {
+                dndOpen = false
+                onOpenDndSettings()
+            },
+            onClose = { dndOpen = false },
+        )
+    }
     Surface(modifier = Modifier.fillMaxSize(), color = newtContainerColor()) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
@@ -114,7 +136,22 @@ fun FavoritesScreen(
                 item(span = fullWidth) { ContactsAccessCard(onAllowAccess) }
                 return@LazyVerticalGrid
             }
-            item(span = fullWidth) { DndCard(dnd, onOpenDndSettings) }
+            if (Dnd.blocksFavorites(dnd)) {
+                item(span = fullWidth) {
+                    if (dndExplained) {
+                        DndChip(onClick = { dndOpen = true })
+                    } else {
+                        DndCard(
+                            dnd,
+                            onOpenDndSettings = {
+                                onDndExplained()
+                                onOpenDndSettings()
+                            },
+                            onClose = onDndExplained,
+                        )
+                    }
+                }
+            }
             if (favorites.isEmpty()) {
                 item(span = fullWidth) {
                     Text(
@@ -141,7 +178,10 @@ fun FavoritesScreen(
 private val TileScrim = Color(0xE6050608)
 private val TileText = Color(0xFFF2F4FF)
 
-/** Tap to call; hold for more (edit the contact, copy or text the number). */
+/**
+ * Tap to call (or open, with no number); hold for Open contact, Send a text, Edit contact and
+ * Remove from favorites. TalkBack offers the same four as actions on the tile.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun FavoriteTile(
@@ -153,8 +193,23 @@ private fun FavoriteTile(
     val number = contact.phones.firstOrNull()?.number
     val shape = RoundedCornerShape(16.dp)
     val density = LocalDensity.current
+    val actions = favoriteActions(hasNumber = number != null)
+    val run: (NumberAction) -> Unit = { action ->
+        if (action == NumberAction.OPEN_CONTACT) onOpen() else onAction(action, number)
+    }
     var menuOpen by remember { mutableStateOf(false) }
-    if (menuOpen) ContactMenu(contact, number, onAction) { menuOpen = false }
+    if (menuOpen) {
+        NumberActionsDialog(
+            title = contact.name,
+            number = number,
+            actions = actions,
+            onAction = { action ->
+                menuOpen = false
+                run(action)
+            },
+            onDismiss = { menuOpen = false },
+        )
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -167,7 +222,12 @@ private fun FavoriteTile(
                 onLongClickLabel = "More options",
                 onLongClick = { menuOpen = true },
                 onClick = { if (number != null) onCall(number) else onOpen() },
-            ),
+            )
+            .semantics {
+                customActions = actions.map { action ->
+                    CustomAccessibilityAction(action.label) { run(action); true }
+                }
+            },
     ) {
         ContactAvatar(
             contact = contact,
@@ -189,28 +249,6 @@ private fun FavoriteTile(
                 .background(TileScrim)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         )
-        IconButton(
-            onClick = onOpen,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(4.dp)
-                .size(48.dp),
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(TileScrim),
-            ) {
-                Icon(
-                    Icons.Filled.MoreVert,
-                    contentDescription = "Open ${contact.name}'s contact",
-                    tint = TileText,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-        }
     }
 }
 
@@ -544,9 +582,9 @@ private fun OutlinedActionButton(
     }
 }
 
+/** The first time: the whole explanation, until it's acted on or closed. */
 @Composable
-private fun DndCard(dnd: DndCalls, onOpenDndSettings: () -> Unit) {
-    val advice = Dnd.advice(dnd)
+private fun DndCard(dnd: DndCalls, onOpenDndSettings: () -> Unit, onClose: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -554,20 +592,81 @@ private fun DndCard(dnd: DndCalls, onOpenDndSettings: () -> Unit) {
     ) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CardTitle("Do Not Disturb")
-            Text(advice.message, style = MaterialTheme.typography.bodyLarge)
-            if (advice.suggestSettings) {
-                OutlinedButton(
-                    onClick = onOpenDndSettings,
-                    border = neonOutline(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp),
-                ) {
-                    Text("Open Do Not Disturb settings", style = MaterialTheme.typography.titleMedium)
-                }
+            Text(Dnd.advice(dnd).message, style = MaterialTheme.typography.bodyLarge)
+            OutlinedButton(
+                onClick = onOpenDndSettings,
+                border = neonOutline(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp),
+            ) {
+                Text("Open Do Not Disturb settings", style = MaterialTheme.typography.titleMedium)
+            }
+            TextButton(
+                onClick = onClose,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp),
+            ) {
+                Text("Got it", style = MaterialTheme.typography.titleMedium)
             }
         }
     }
+}
+
+/** After that: one line that opens the explanation again. */
+@Composable
+private fun DndChip(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .border(2.dp, MaterialTheme.colorScheme.secondary, shape)
+            .clickable(role = Role.Button, onClickLabel = "Explain", onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        Icon(
+            Icons.Filled.Notifications,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.size(26.dp),
+        )
+        Text(
+            "Do Not Disturb blocks favorites",
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 12.dp),
+        )
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(28.dp),
+        )
+    }
+}
+
+@Composable
+private fun DndDialog(dnd: DndCalls, onOpenDndSettings: () -> Unit, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Do Not Disturb", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) },
+        text = { Text(Dnd.advice(dnd).message, style = MaterialTheme.typography.bodyLarge) },
+        confirmButton = {
+            TextButton(onClick = onOpenDndSettings, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text("Open settings", style = MaterialTheme.typography.titleMedium)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text("Close", style = MaterialTheme.typography.titleMedium)
+            }
+        },
+    )
 }
 
 @Composable
