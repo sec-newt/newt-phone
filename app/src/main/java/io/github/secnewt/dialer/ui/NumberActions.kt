@@ -119,7 +119,9 @@ fun NumberActionsDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Close", style = MaterialTheme.typography.titleMedium) }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text("Close", style = MaterialTheme.typography.titleMedium)
+            }
         },
     )
 }

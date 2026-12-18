@@ -222,6 +222,12 @@ class ContactsScreensTest {
         ContactDetailScreen(contacts[1], DndCalls.STARRED, onBack = {}, onToggleStar = {}, onCall = {})
     }
 
+    /** The terminal look adds a prompt line above the title; ✏ must sit beside the title, not on it. */
+    @Test
+    fun contactTerminalDark() = render("terminal_contact_dark", dark = true, terminal = true) {
+        ContactDetailScreen(contacts[1], DndCalls.STARRED, onBack = {}, onToggleStar = {}, onCall = {})
+    }
+
     @Test
     fun contactWithPhotoDark() = render("contact_photo_dark", dark = true) {
         ContactDetailScreen(contacts[0], DndCalls.STARRED, onBack = {}, onToggleStar = {}, onCall = {})

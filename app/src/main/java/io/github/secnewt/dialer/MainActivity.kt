@@ -604,13 +604,15 @@ class MainActivity : ComponentActivity() {
         tipsPrefs.edit { putBoolean(DND_EXPLAINED, true) }
     }
 
-    private fun toggleStar(contact: Contact) {
+    /** Stars or unstars [contact]; [doneMessage], if given, is said once the change is stored. */
+    private fun toggleStar(contact: Contact, doneMessage: String? = null) {
         val starred = !contact.starred
         lifecycleScope.launch {
             val saved = withContext(Dispatchers.IO) { contactsRepo.setStarred(contact.id, starred) }
             if (saved) {
                 contacts = ContactList.withStar(contacts, contact.id, starred)
                 contactsMessage = null
+                if (doneMessage != null) say(doneMessage)
             } else {
                 contactsMessage = "Couldn't change favorites for ${contact.name}. If Contact Scopes is on " +
                     "for this app, turn it off so it can update your contacts."
@@ -637,7 +639,9 @@ class MainActivity : ComponentActivity() {
                     .putExtra("finishActivityOnSaveCompleted", true),
                 "No contacts app was found.",
             )
-            action == NumberAction.REMOVE_FAVORITE -> if (contact.starred) toggleStar(contact)
+            action == NumberAction.REMOVE_FAVORITE -> if (contact.starred) {
+                toggleStar(contact, doneMessage = "Removed from favorites. To undo, tap the star in Contacts.")
+            }
             number != null -> onNumberAction(action, number)
         }
     }

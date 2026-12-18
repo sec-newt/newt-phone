@@ -409,14 +409,13 @@ fun ContactDetailScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item {
-                // ← and the title on the left, ✏ (edit in the contacts app) on the right.
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    ScreenHeader("Contact", onBack)
+                // ← and the title on the left, ✏ (edit in the contacts app) on the right. The header
+                // is two lines in the terminal look (prompt, then title), so it gets its own Column.
+                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.weight(1f)) { ScreenHeader("Contact", onBack) }
                     IconButton(
                         onClick = { onContactAction(NumberAction.EDIT_CONTACT, contact, null) },
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(56.dp),
+                        modifier = Modifier.size(56.dp),
                     ) {
                         Icon(Icons.Filled.Edit, contentDescription = "Edit contact", modifier = Modifier.size(28.dp))
                     }
