@@ -82,10 +82,13 @@ you grant in Android's settings; you can take them back there at any time.
   Recents and Contacts, or tap a tab at the bottom.
 - **Tap-and-hold menus:** tap or hold a call in Recents to copy the number,
   add it to contacts, send a text, edit it before calling, or block it. Tap
-  the number on the dialpad to paste a number in (or copy, save or text it).
-  Hold a contact or a Favorites tile to edit it in your contacts app, or copy
-  or text its number; a contact's page has an "Edit in Contacts" button, and
-  tapping one of its numbers gives the same number menu.
+  ⋮ next to the dialpad's Call button to paste a number in (or copy, save or text it).
+  Hold a contact to edit it in your contacts app, or copy or text its number.
+  Hold a Favorites tile to open, text, edit or remove that person. A contact's
+  page has a ✏ (edit) button at the top right, and tapping one of its numbers
+  gives the same number menu. Tap or hold a call in Checked calls to block,
+  unblock, copy, text or save its number. TalkBack offers every one of these
+  menus as actions on the row or tile.
 - **Keypad sounds:** a short tone for each dialpad key (on by default, quiet
   when the phone is on silent or vibrate), in Settings, Phone settings.
 - **Phone settings:** shortcuts to Android's own screens for ringtone and
@@ -131,8 +134,8 @@ button on every tab.
 - **Recents:** the phone's call history (asked for when you open it), with
   missed calls in red, back-to-back calls grouped ("Incoming, 2 calls"),
   "Likely spam" or "Blocked number" labels from spam screening, and a Call
-  button on every row. A panel at the top shows spam protection and caller
-  announcement, and opens the screened-calls list.
+  button on every row. Spam protection and caller announcement are in Settings
+  (the ⚙ at the top); if spam protection is off, Recents shows a button to turn it on.
 - **Dialpad:** big keys with letters, hold 0 for +, hold delete to clear,
   and matching contacts appear after 3 digits.
 - **Calling:** the first call asks to "make and manage phone calls"; after
@@ -141,10 +144,11 @@ button on every tab.
   (911) go through the stock phone app, which shows the number so one tap
   places the call.
 
-- **Favorites:** a grid of photo tiles. Tap a tile to call, or the corner
-  button to open the contact. A card above it
-  says what Do Not Disturb lets ring (with a shortcut to its settings if it
-  isn't set to "Starred contacts").
+- **Favorites:** a grid of photo tiles. Tap a tile to call; press and hold it
+  for Open contact, Send a text, Edit contact and Remove from favorites. If
+  Do Not Disturb lets no calls ring, not even favorites, a note above the tiles
+  says so: the full explanation the first time, then a one-line chip you can tap
+  to read it again and open Do Not Disturb's settings.
 - **Contacts:** search by name or number, and tap the star to add or remove a
   favorite. Stars are saved in the phone's own contacts, so Do Not Disturb's
   "Starred contacts" exception and other apps see them. Needs Contacts access
@@ -156,6 +160,9 @@ button on every tab.
 The app takes the "Caller ID & spam app" role and checks calls from
 unknown numbers before they ring:
 
+- **Checked calls** (Settings, Spam protection): every call it checked, by day,
+  with what it did or would have done and why. Its explanation shows until you
+  tap "Got it", then shrinks to a one-line chip.
 - **Spam settings:** a protection level (Off, Balanced, Strict) and five plain
   choices (Ring, Silence or Block) for new numbers, made-up numbers, likely spam,
   hidden numbers and copycat numbers. Tapping a row explains it.

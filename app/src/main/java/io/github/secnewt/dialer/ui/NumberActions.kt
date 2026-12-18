@@ -23,6 +23,9 @@ enum class NumberAction(val label: String) {
     MESSAGE("Send a text"),
     EDIT("Edit before calling"),
     BLOCK("Block number"),
+    UNBLOCK("Unblock number"),
+    OPEN_CONTACT("Open contact"),
+    REMOVE_FAVORITE("Remove from favorites"),
 }
 
 /** Recents: no "Add" for a saved contact, no "Block" twice. */
@@ -49,6 +52,17 @@ fun contactActions(hasNumber: Boolean): List<NumberAction> =
     } else {
         listOf(NumberAction.EDIT_CONTACT)
     }
+
+/**
+ * A favorite's hold menu: the same choices as on the contact's page (text, edit, the Favorite
+ * switch), plus opening that page. Tapping the tile calls, or opens the contact if it has no number.
+ */
+fun favoriteActions(hasNumber: Boolean): List<NumberAction> = listOfNotNull(
+    NumberAction.OPEN_CONTACT.takeIf { hasNumber },
+    NumberAction.MESSAGE.takeIf { hasNumber },
+    NumberAction.EDIT_CONTACT,
+    NumberAction.REMOVE_FAVORITE,
+)
 
 /** One of a contact's numbers, on the contact's page. */
 fun phoneActions(isBlocked: Boolean): List<NumberAction> = listOfNotNull(
@@ -105,7 +119,9 @@ fun NumberActionsDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Close", style = MaterialTheme.typography.titleMedium) }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text("Close", style = MaterialTheme.typography.titleMedium)
+            }
         },
     )
 }
