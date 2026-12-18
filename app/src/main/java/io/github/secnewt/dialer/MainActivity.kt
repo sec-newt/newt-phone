@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import androidx.core.content.edit
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -180,16 +181,18 @@ class MainActivity : ComponentActivity() {
     private var dndCalls by mutableStateOf(DndCalls.UNKNOWN)
     private var contactsMessage by mutableStateOf<String?>(null)
 
-    /** Small flags for the Favorites screen, such as whether the Do Not Disturb tip was read. */
-    private val favoritesPrefs by lazy { getSharedPreferences("favorites", MODE_PRIVATE) }
+    /** Which help paragraphs were read once and are now one-line chips. */
+    private val tipsPrefs by lazy { getSharedPreferences("tips", MODE_PRIVATE) }
     private var dndExplained by mutableStateOf(false)
+    private var spamStatusExplained by mutableStateOf(false)
 
     /** The mode waiting for the person to grant permissions. */
     private var pendingAnnounceMode: AnnounceMode? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        dndExplained = favoritesPrefs.getBoolean(DND_EXPLAINED, false)
+        dndExplained = tipsPrefs.getBoolean(DND_EXPLAINED, false)
+        spamStatusExplained = tipsPrefs.getBoolean(SPAM_STATUS_EXPLAINED, false)
         enableEdgeToEdge()
         handleRequest(intent)
         val roleManager = getSystemService(RoleManager::class.java)
@@ -279,7 +282,7 @@ class MainActivity : ComponentActivity() {
                         BackHandler(enabled = screen != Screen.TABS || tab != Tab.FAVORITES) {
                             when (screen) {
                                 Screen.TABS -> tab = Tab.FAVORITES
-                                Screen.BLOCK_LIST, Screen.UNKNOWN_CALLERS -> screen = Screen.SETTINGS
+                                Screen.BLOCK_LIST, Screen.UNKNOWN_CALLERS, Screen.SPAM -> screen = Screen.SETTINGS
                                 else -> screen = Screen.TABS
                             }
                         }
@@ -325,10 +328,7 @@ class MainActivity : ComponentActivity() {
                                             hasAccess = callLogAccess,
                                             screened = recentCalls,
                                             roleHeld = screeningRoleHeld,
-                                            observeOnly = settings.observeOnly,
-                                            announceMode = announce.mode,
                                             onOpenSettings = openSettings,
-                                            onOpenSpamProtection = { screen = Screen.SPAM },
                                             onEnableSpamProtection = enableScreening,
                                             onAllowAccess = { requestCallLog.launch(Manifest.permission.READ_CALL_LOG) },
                                             onCall = ::call,
@@ -373,6 +373,7 @@ class MainActivity : ComponentActivity() {
                                 onBack = { screen = Screen.TABS },
                                 roleHeld = screeningRoleHeld,
                                 onOpenUnknownCallers = { screen = Screen.UNKNOWN_CALLERS },
+                                onOpenCheckedCalls = { screen = Screen.SPAM },
                                 announce = announce,
                                 announceMessage = announceMessage,
                                 onAnnounceModeChange = { mode ->
@@ -414,12 +415,17 @@ class MainActivity : ComponentActivity() {
                                 recentCalls = recentCalls,
                                 observeOnly = settings.observeOnly,
                                 blockRules = blockRules,
-                                announceMode = announce.mode,
                                 onEnable = enableScreening,
                                 onOpenSettings = openSettings,
                                 onBlock = { addRule(BlockRule.Number(it)) },
                                 onUnblock = ::removeNumber,
-                                onBack = { screen = Screen.TABS },
+                                onBack = { screen = Screen.SETTINGS },
+                                onNumberAction = ::onNumberAction,
+                                statusExplained = spamStatusExplained,
+                                onStatusExplained = {
+                                    spamStatusExplained = true
+                                    tipsPrefs.edit { putBoolean(SPAM_STATUS_EXPLAINED, true) }
+                                },
                             )
                             Screen.DIALPAD -> DialpadScreen(
                                 number = dialNumber,
@@ -595,7 +601,7 @@ class MainActivity : ComponentActivity() {
     /** The Do Not Disturb tip on Favorites was closed or acted on: from now on it's a one-line chip. */
     private fun markDndExplained() {
         dndExplained = true
-        favoritesPrefs.edit().putBoolean(DND_EXPLAINED, true).apply()
+        tipsPrefs.edit { putBoolean(DND_EXPLAINED, true) }
     }
 
     private fun toggleStar(contact: Contact) {
@@ -657,6 +663,7 @@ class MainActivity : ComponentActivity() {
                 "No messaging app was found.",
             )
             NumberAction.EDIT -> incomingDial = number
+            NumberAction.UNBLOCK -> removeNumber(number)
             NumberAction.BLOCK -> {
                 addRule(BlockRule.Number(number))
                 say("Blocked. To undo, open Settings, Block list.")
@@ -809,5 +816,6 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val DND_EXPLAINED = "dnd_explained"
+        const val SPAM_STATUS_EXPLAINED = "spam_status_explained"
     }
 }

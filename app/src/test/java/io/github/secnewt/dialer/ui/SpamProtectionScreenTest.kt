@@ -25,6 +25,15 @@ import io.github.secnewt.dialer.screening.ScreenedCall
 import io.github.secnewt.dialer.screening.Verification
 import io.github.secnewt.ui.NewtTheme
 import org.junit.Assert.assertEquals
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performTouchInput
+import org.junit.Assert.assertTrue
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performScrollTo
@@ -67,16 +76,16 @@ class SpamProtectionScreenTest {
         calls: List<ScreenedCall>,
         dark: Boolean,
         fontScale: Float = 1f,
-        announceMode: AnnounceMode = AnnounceMode.OFF,
-        contrastFalseAlarm: String? = null,
-    ) = composeRule.renderScreen(name, dark, fontScale, contrastFalseAlarm = contrastFalseAlarm) {
+        statusExplained: Boolean = false,
+    ) = composeRule.renderScreen(name, dark, fontScale) {
         SpamProtectionScreen(
             roleHeld = roleHeld,
             recentCalls = calls,
             onEnable = {},
             now = now,
             blockRules = listOf(BlockRule.Number("8005550000")),
-            announceMode = announceMode,
+            onBack = {},
+            statusExplained = statusExplained,
         )
     }
 
@@ -106,45 +115,61 @@ class SpamProtectionScreenTest {
     @Test
     fun onWithCallsDarkLargestFont() = render(
         "spam-protection_on_calls_dark_font200", roleHeld = true, calls = sampleCalls, dark = true, fontScale = 2f,
-        // The first Block button is cut in half by the bottom of the screen, so the checker
-        // guesses its colors from a sliver (3.23:1). Red on this background is 7:1 or better
-        // (the library's TonesTest), and the same button checks clean in the light screenshot.
-        contrastFalseAlarm = "Block",
     )
 
     @Test
-    fun onAnnouncingDark() = render(
-        "spam-protection_on_announcing_dark", roleHeld = true, calls = sampleCalls, dark = true,
-        announceMode = AnnounceMode.ALWAYS,
+    fun onExplainedDark() = render(
+        "spam-protection_on_chip_dark", roleHeld = true, calls = sampleCalls, dark = true, statusExplained = true,
     )
 
     @Test
-    fun settingsAndAnnouncingAreVisibleWithoutScrolling() {
-        var opened = 0
+    fun onExplainedDarkLargestFont() = render(
+        // One call, so no row is cut off by the bottom edge (the checker can't read a sliver's colors).
+        "spam-protection_on_chip_dark_font200", roleHeld = true, calls = sampleCalls.take(1), dark = true, fontScale = 2f,
+        statusExplained = true,
+    )
+
+    @Test
+    fun theStatusExplanationShowsOnceThenBecomesAChip() {
+        var explained by mutableStateOf(false)
         composeRule.setContent {
-            NewtTheme(darkTheme = false) {
+            NewtTheme(darkTheme = true) {
                 SpamProtectionScreen(
-                    roleHeld = true,
-                    recentCalls = sampleCalls,
-                    onEnable = {},
-                    now = now,
-                    onOpenSettings = { opened++ },
+                    roleHeld = true, recentCalls = sampleCalls, onEnable = {}, now = now, onBack = {},
+                    statusExplained = explained, onStatusExplained = { explained = true },
                 )
             }
         }
-        composeRule.onNodeWithContentDescription("Settings").assertIsDisplayed().assertHasClickAction()
-        composeRule.onNodeWithText("Announcing callers").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Settings").performClick()
-        composeRule.onNodeWithText("Announcing callers").performClick()
-        assertEquals(2, opened)
+        composeRule.onNodeWithText("Got it").performClick()
+        assertTrue(explained)
+        composeRule.onNodeWithText("Got it").assertDoesNotExist()
+        composeRule.onNodeWithText("Spam protection: Watching").performClick()
+        composeRule.onNodeWithText("Every call rings. Below is what would have been silenced.").assertIsDisplayed()
     }
 
-    private fun show(calls: List<ScreenedCall> = sampleCalls, onBlock: (String) -> Unit = {}, onUnblock: (String) -> Unit = {}) =
+    @Test
+    fun offStaysAWarningWithItsButton() {
+        composeRule.setContent {
+            NewtTheme(darkTheme = true) {
+                SpamProtectionScreen(roleHeld = false, recentCalls = emptyList(), onEnable = {}, now = now, statusExplained = true)
+            }
+        }
+        composeRule.onNodeWithText("Turn on spam protection").assertIsDisplayed()
+        composeRule.onNodeWithText("Got it").assertDoesNotExist()
+    }
+
+    private fun show(
+        calls: List<ScreenedCall> = sampleCalls,
+        onBlock: (String) -> Unit = {},
+        onUnblock: (String) -> Unit = {},
+        onNumberAction: (NumberAction, String) -> Unit = { _, _ -> },
+    ) =
         composeRule.setContent {
             NewtTheme(darkTheme = true) {
                 SpamProtectionScreen(
                     roleHeld = true, recentCalls = calls, onEnable = {}, now = now,
                     blockRules = listOf(BlockRule.Number("8005550000")), onBlock = onBlock, onUnblock = onUnblock,
+                    onNumberAction = onNumberAction,
                 )
             }
         }
@@ -159,8 +184,9 @@ class SpamProtectionScreenTest {
     @Test
     fun callsAreGroupedByDay() {
         show()
-        composeRule.onNodeWithText("Today").assertExists()
-        composeRule.onNodeWithText("Yesterday").assertExists()
+        // Plain "TODAY ———" headings, read out as "Today".
+        composeRule.onNodeWithContentDescription("Today").assertExists()
+        composeRule.onNodeWithContentDescription("Yesterday").assertExists()
     }
 
     @Test
@@ -171,11 +197,25 @@ class SpamProtectionScreenTest {
     }
 
     @Test
-    fun blockButtonBlocksTheNumber() {
+    fun noBlockButtonOnEachRow() {
+        show()
+        composeRule.onAllNodesWithText("Block").assertCountEquals(0)
+    }
+
+    @Test
+    fun tappingACallOffersBlockAndTheOtherNumberActions() {
         val blocked = mutableListOf<String>()
-        show(onBlock = { blocked += it })
-        composeRule.onNodeWithContentDescription("Block (555) 019-7731").performClick()
+        val other = mutableListOf<Pair<NumberAction, String>>()
+        show(onBlock = { blocked += it }, onNumberAction = { a, n -> other += a to n })
+        composeRule.onNodeWithText("(555) 019-7731").performClick()
+        listOf("Copy number", "Send a text", "Add to contacts").forEach {
+            composeRule.onNodeWithText(it).assertIsDisplayed()
+        }
+        composeRule.onNodeWithText("Block number").performClick()
         assertEquals(listOf("5550197731"), blocked)
+        composeRule.onNodeWithText("(555) 019-7731").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Copy number").performClick()
+        assertEquals(listOf(NumberAction.COPY to "5550197731"), other)
     }
 
     @Test
@@ -183,14 +223,26 @@ class SpamProtectionScreenTest {
         val unblocked = mutableListOf<String>()
         show(onUnblock = { unblocked += it })
         composeRule.onNodeWithText("On block list").assertExists()
-        composeRule.onNodeWithContentDescription("Block (800) 555-0000").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Unblock (800) 555-0000").performScrollTo().performClick()
+        composeRule.onNodeWithText("(800) 555-0000").performScrollTo().performClick()
+        composeRule.onNodeWithText("Block number").assertDoesNotExist()
+        composeRule.onNodeWithText("Unblock number").performClick()
         assertEquals(listOf("8005550000"), unblocked)
     }
 
     @Test
-    fun aHiddenNumberHasNoBlockButton() {
+    fun talkBackOffersTheMenuAsActions() {
+        val blocked = mutableListOf<String>()
+        show(onBlock = { blocked += it })
+        val row = composeRule.onNode(hasText("(555) 019-7731") and hasClickAction())
+        val actions = row.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf("Block number", "Copy number", "Send a text", "Add to contacts"), actions.map { it.label })
+        composeRule.runOnUiThread { actions.first().action() }
+        assertEquals(listOf("5550197731"), blocked)
+    }
+
+    @Test
+    fun aHiddenNumberHasNoMenu() {
         show(calls = listOf(sampleCalls[2]))
-        composeRule.onAllNodesWithText("Block").assertCountEquals(0)
+        composeRule.onNode(hasText("Hidden number") and hasClickAction()).assertDoesNotExist()
     }
 }

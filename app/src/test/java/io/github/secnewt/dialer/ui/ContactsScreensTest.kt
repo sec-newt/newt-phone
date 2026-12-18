@@ -398,7 +398,7 @@ class ContactsScreensTest {
                 )
             }
         }
-        composeRule.onNodeWithText("Edit in Contacts").performClick()
+        composeRule.onNodeWithContentDescription("Edit contact").performClick()
         composeRule.onNodeWithText(formatCaller("5550148800")).performClick()
         composeRule.onNodeWithText("Block number").assertDoesNotExist()
         composeRule.onNodeWithText("Copy number").performClick()

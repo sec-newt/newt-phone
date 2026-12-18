@@ -406,7 +406,7 @@ internal fun Key(
     }
 }
 
-/** The green Call button, with "More" beside it: paste, copy, save or text the number. */
+/** The green Call button, with ⋮ beside it: paste, copy, save or text the number. */
 @Composable
 private fun CallRow(number: String, onCall: (String) -> Unit, onNumberAction: (NumberAction, String) -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
@@ -424,9 +424,8 @@ private fun CallRow(number: String, onCall: (String) -> Unit, onNumberAction: (N
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Box(contentAlignment = Alignment.CenterStart, modifier = Modifier.weight(1f)) {
-            TextButton(onClick = { menuOpen = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Icon(Icons.Filled.MoreVert, contentDescription = null, modifier = Modifier.size(26.dp))
-                Text("More", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp))
+            IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(56.dp)) {
+                Icon(Icons.Filled.MoreVert, contentDescription = "More options", modifier = Modifier.size(28.dp))
             }
         }
         Box(

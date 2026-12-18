@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.secnewt.dialer.announce.AnnounceMode
 import io.github.secnewt.dialer.calls.CallGroup
 import io.github.secnewt.dialer.calls.CallHistory
 import io.github.secnewt.dialer.calls.CallKind
@@ -73,10 +72,7 @@ fun RecentsScreen(
     hasAccess: Boolean,
     screened: List<ScreenedCall>,
     roleHeld: Boolean,
-    observeOnly: Boolean,
-    announceMode: AnnounceMode,
     onOpenSettings: () -> Unit,
-    onOpenSpamProtection: () -> Unit,
     onEnableSpamProtection: () -> Unit,
     onAllowAccess: () -> Unit,
     onCall: (String) -> Unit,
@@ -95,15 +91,15 @@ fun RecentsScreen(
             message?.let {
                 item { Text(it, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold) }
             }
-            item {
-                StatusPanel(
-                    roleHeld = roleHeld,
-                    observeOnly = observeOnly,
-                    announceMode = announceMode,
-                    onOpenSpamProtection = onOpenSpamProtection,
-                    onOpenSettings = onOpenSettings,
-                    onEnable = onEnableSpamProtection,
-                )
+            // Spam and announcement status live in Settings; only a problem to fix shows here.
+            if (!roleHeld) {
+                item {
+                    NewtPrimaryButton(
+                        "Turn on spam protection",
+                        onClick = onEnableSpamProtection,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
             if (!hasAccess) {
                 item {
@@ -151,57 +147,6 @@ private fun DayHeading(day: String) = NewtRuleHeading(day)
 /** "Likely spam" or "Blocked number" when the screening log flagged this call. */
 private fun spamLabel(group: CallGroup, screened: List<ScreenedCall>): String? =
     SpamLabel.forCall(group.latest.number, group.latest.timeMillis, screened)
-
-/** Spam protection and caller announcements at a glance, each a chip that opens its screen. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun StatusPanel(
-    roleHeld: Boolean,
-    observeOnly: Boolean,
-    announceMode: AnnounceMode,
-    onOpenSpamProtection: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onEnable: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val spam = when {
-                !roleHeld -> "Off"
-                observeOnly -> "Watching"
-                else -> "On"
-            }
-            StatusChip("Spam: $spam", onOpenSpamProtection)
-            StatusChip("Announce: ${announceModeName(announceMode)}", onOpenSettings)
-        }
-        if (!roleHeld) {
-            NewtPrimaryButton("Turn on spam protection", onClick = onEnable, modifier = Modifier.fillMaxWidth())
-        }
-    }
-}
-
-@Composable
-private fun StatusChip(text: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier
-            .heightIn(min = 52.dp)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .border(2.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-    ) {
-        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(26.dp),
-        )
-    }
-}
 
 /** Tap or hold a row for more: copy the number, add it to contacts, text it, edit it, block it. */
 @OptIn(ExperimentalFoundationApi::class)

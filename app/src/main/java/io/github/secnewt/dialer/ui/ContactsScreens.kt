@@ -30,10 +30,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
@@ -79,7 +77,6 @@ import io.github.secnewt.dialer.contacts.PhoneEntry
 import io.github.secnewt.ui.NewtFonts
 import io.github.secnewt.ui.ScreenHeader
 import io.github.secnewt.ui.NewtPrimaryButton
-import io.github.secnewt.ui.NewtButton
 import io.github.secnewt.ui.NewtSwitchRow
 import io.github.secnewt.ui.NewtSettingsCard
 import io.github.secnewt.ui.CardTitle
@@ -394,7 +391,7 @@ private fun StarButton(contact: Contact, onToggle: () -> Unit) {
     }
 }
 
-/** One contact: favorite on or off, Do Not Disturb status, and each number with a Call button. */
+/** One contact: favorite on or off, Do Not Disturb status, each number with Call and Text, and ✏ to edit. */
 @Composable
 fun ContactDetailScreen(
     contact: Contact,
@@ -411,7 +408,20 @@ fun ContactDetailScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            item { ScreenHeader("Contact", onBack) }
+            item {
+                // ← and the title on the left, ✏ (edit in the contacts app) on the right.
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    ScreenHeader("Contact", onBack)
+                    IconButton(
+                        onClick = { onContactAction(NumberAction.EDIT_CONTACT, contact, null) },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(56.dp),
+                    ) {
+                        Icon(Icons.Filled.Edit, contentDescription = "Edit contact", modifier = Modifier.size(28.dp))
+                    }
+                }
+            }
             item {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -461,14 +471,6 @@ fun ContactDetailScreen(
                         PhoneRow(phone, onCall, isBlocked(phone.number)) { action -> onContactAction(action, contact, phone.number) }
                     }
                 }
-            }
-            item {
-                NewtButton(
-                    "Edit in Contacts",
-                    onClick = { onContactAction(NumberAction.EDIT_CONTACT, contact, null) },
-                    icon = Icons.Filled.Edit,
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
         }
     }
@@ -616,58 +618,18 @@ private fun DndCard(dnd: DndCalls, onOpenDndSettings: () -> Unit, onClose: () ->
 
 /** After that: one line that opens the explanation again. */
 @Composable
-private fun DndChip(onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(shape)
-            .border(2.dp, MaterialTheme.colorScheme.secondary, shape)
-            .clickable(role = Role.Button, onClickLabel = "Explain", onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-    ) {
-        Icon(
-            Icons.Filled.Notifications,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.size(26.dp),
-        )
-        Text(
-            "Do Not Disturb blocks favorites",
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 12.dp),
-        )
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(28.dp),
-        )
-    }
-}
+private fun DndChip(onClick: () -> Unit) =
+    TipChip("Do Not Disturb blocks favorites", Icons.Filled.Notifications, onClick)
 
 @Composable
-private fun DndDialog(dnd: DndCalls, onOpenDndSettings: () -> Unit, onClose: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("Do Not Disturb", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) },
-        text = { Text(Dnd.advice(dnd).message, style = MaterialTheme.typography.bodyLarge) },
-        confirmButton = {
-            TextButton(onClick = onOpenDndSettings, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text("Open settings", style = MaterialTheme.typography.titleMedium)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text("Close", style = MaterialTheme.typography.titleMedium)
-            }
-        },
+private fun DndDialog(dnd: DndCalls, onOpenDndSettings: () -> Unit, onClose: () -> Unit) =
+    TipDialog(
+        title = "Do Not Disturb",
+        text = Dnd.advice(dnd).message,
+        onClose = onClose,
+        actionLabel = "Open settings",
+        onAction = onOpenDndSettings,
     )
-}
 
 @Composable
 private fun ContactsAccessCard(onAllowAccess: () -> Unit) {
