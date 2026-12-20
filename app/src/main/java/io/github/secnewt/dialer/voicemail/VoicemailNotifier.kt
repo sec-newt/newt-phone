@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
+import android.telecom.PhoneAccountHandle
 
 /**
  * Our own voicemail notification, in place of the one Android's phone service would post.
@@ -37,12 +38,12 @@ class VoicemailNotifier(context: Context) {
      * Handles one broadcast from Android. [simKey] tells SIMs apart; [setupNeeded] means the
      * phone has no voicemail number yet, so a tap opens voicemail settings instead of calling.
      */
-    fun update(simKey: String, count: Int?, isRefresh: Boolean, setupNeeded: Boolean) {
+    fun update(simKey: String, account: PhoneAccountHandle?, count: Int?, isRefresh: Boolean, setupNeeded: Boolean) {
         val outcome = synchronized(LOCK) {
             VoicemailRules.decide(count, isRefresh, load(simKey)).also { save(simKey, it.memory) }
         }
         when (val decision = outcome.decision) {
-            is VoicemailDecision.Show -> post(simKey, decision, setupNeeded)
+            is VoicemailDecision.Show -> post(simKey, account, decision, setupNeeded)
             VoicemailDecision.StayHidden -> Unit
             VoicemailDecision.Clear -> manager.cancel(simKey, NOTIFICATION_ID)
         }
@@ -54,7 +55,7 @@ class VoicemailNotifier(context: Context) {
         manager.cancel(simKey, NOTIFICATION_ID)
     }
 
-    private fun post(simKey: String, show: VoicemailDecision.Show, setupNeeded: Boolean) {
+    private fun post(simKey: String, account: PhoneAccountHandle?, show: VoicemailDecision.Show, setupNeeded: Boolean) {
         if (!canNotify()) return
         val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_notify_voicemail)
@@ -65,7 +66,7 @@ class VoicemailNotifier(context: Context) {
             .setCategory(Notification.CATEGORY_STATUS)
             .setOnlyAlertOnce(true)
             .setAutoCancel(true)
-            .setContentIntent(tapIntent(simKey, setupNeeded))
+            .setContentIntent(tapIntent(simKey, account, setupNeeded))
             .setDeleteIntent(dismissIntent(simKey))
         if (show.count != null) builder.setNumber(show.count)
         if (!show.alert) {
@@ -82,13 +83,14 @@ class VoicemailNotifier(context: Context) {
 
     /**
      * Opens the app through an alias only this app can start, so no other app can make Newt
-     * Phone dial voicemail. The tap never runs a PendingIntent from the broadcast: anyone can
-     * send that broadcast, and its PendingIntent could open anything.
+     * Phone dial voicemail. The tap never runs the PendingIntent that came with the broadcast:
+     * we call voicemail ourselves, on the SIM [account] it was left on.
      */
-    private fun tapIntent(simKey: String, setupNeeded: Boolean): PendingIntent {
+    private fun tapIntent(simKey: String, account: PhoneAccountHandle?, setupNeeded: Boolean): PendingIntent {
         val intent = Intent()
             .setComponent(ComponentName(context.packageName, TAP_ALIAS))
             .putExtra(EXTRA_SIM_KEY, simKey)
+            .putExtra(EXTRA_ACCOUNT, account)
             .putExtra(EXTRA_SETUP_NEEDED, setupNeeded)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return PendingIntent.getActivity(
@@ -129,6 +131,7 @@ class VoicemailNotifier(context: Context) {
 
     companion object {
         const val EXTRA_SIM_KEY = "io.github.secnewt.dialer.extra.VOICEMAIL_SIM"
+        const val EXTRA_ACCOUNT = "io.github.secnewt.dialer.extra.VOICEMAIL_ACCOUNT"
         const val EXTRA_SETUP_NEEDED = "io.github.secnewt.dialer.extra.VOICEMAIL_SETUP"
 
         /** The not-exported alias of MainActivity that the notification opens (see the manifest). */

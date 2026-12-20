@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Bundle
+import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 
@@ -48,12 +50,16 @@ class Caller(private val context: Context) {
         }
     }
 
-    /** Calls voicemail; the phone knows the number from the SIM, so nothing needs setting up. */
-    fun callVoicemail(): CallStart {
+    /**
+     * Calls voicemail; the phone knows the number from the SIM, so nothing needs setting up.
+     * [account] picks the SIM on a dual-SIM phone; null uses the default one.
+     */
+    fun callVoicemail(account: PhoneAccountHandle? = null): CallStart {
         val uri = Uri.fromParts("voicemail", "", null)
         if (canCallDirectly()) {
             try {
-                context.getSystemService(TelecomManager::class.java).placeCall(uri, null)
+                val extras = account?.let { Bundle().apply { putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it) } }
+                context.getSystemService(TelecomManager::class.java).placeCall(uri, extras)
                 return CallStart.PLACED
             } catch (e: SecurityException) {
                 // Fall through to the phone app.

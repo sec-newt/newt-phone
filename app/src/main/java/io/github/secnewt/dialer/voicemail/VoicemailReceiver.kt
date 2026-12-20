@@ -30,11 +30,12 @@ class VoicemailReceiver : BroadcastReceiver() {
         val setupNeeded = !intent.hasExtra(TelephonyManager.EXTRA_CALL_VOICEMAIL_INTENT) &&
             intent.hasExtra(TelephonyManager.EXTRA_LAUNCH_VOICEMAIL_SETTINGS_INTENT)
         val account = parcelable(intent, TelephonyManager.EXTRA_PHONE_ACCOUNT_HANDLE, PhoneAccountHandle::class.java)
-        VoicemailNotifier(context).update(VoicemailNotifier.simKey(account?.id), count, isRefresh, setupNeeded)
+        VoicemailNotifier(context).update(VoicemailNotifier.simKey(account?.id), account, count, isRefresh, setupNeeded)
     }
 
-    @Suppress("DEPRECATION")
-    private fun <T> parcelable(intent: Intent, name: String, type: Class<T>): T? = try {
+    companion object {
+        @Suppress("DEPRECATION")
+        fun <T> parcelable(intent: Intent, name: String, type: Class<T>): T? = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra(name, type)
         } else {
@@ -42,6 +43,7 @@ class VoicemailReceiver : BroadcastReceiver() {
         }
     } catch (e: RuntimeException) {
         null // A bad extra from a broken sender: treat it as the default SIM.
+    }
     }
 }
 

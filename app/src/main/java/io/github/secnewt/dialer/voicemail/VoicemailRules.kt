@@ -36,9 +36,16 @@ data class VoicemailOutcome(val decision: VoicemailDecision, val memory: Voicema
  */
 object VoicemailRules {
 
+    /**
+     * [count] is what Android sent: null or negative (Android uses -1) means the carrier didn't
+     * say how many, 0 means none are waiting.
+     */
     fun decide(count: Int?, isRefresh: Boolean, memory: VoicemailMemory): VoicemailOutcome {
-        if (count != null && count <= 0) return VoicemailOutcome(VoicemailDecision.Clear, VoicemailMemory())
+        if (count == 0) return VoicemailOutcome(VoicemailDecision.Clear, VoicemailMemory())
+        return decideWaiting(count?.takeIf { it > 0 }, isRefresh, memory)
+    }
 
+    private fun decideWaiting(count: Int?, isRefresh: Boolean, memory: VoicemailMemory): VoicemailOutcome {
         if (memory.dismissed) {
             if (isHigher(count, memory.dismissedCount)) {
                 return VoicemailOutcome(
@@ -47,7 +54,8 @@ object VoicemailRules {
                 )
             }
             // Fewer than when it was swiped means some were listened to; remember the lower count
-            // so the next new one counts as new.
+            // so the next new one counts as new. A first real count after a swipe with none is
+            // remembered the same way, so the one after it shows.
             val lowered = if (count != null) memory.copy(dismissedCount = count) else memory
             return VoicemailOutcome(VoicemailDecision.StayHidden, lowered)
         }

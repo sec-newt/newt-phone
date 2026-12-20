@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.annotation.SuppressLint
 import android.telecom.PhoneAccount
+import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import android.provider.Settings
@@ -96,6 +97,7 @@ import io.github.secnewt.dialer.ui.UnknownCallersScreen
 import io.github.secnewt.dialer.ui.SystemSetting
 import io.github.secnewt.dialer.ui.Tab
 import io.github.secnewt.dialer.voicemail.VoicemailNotifier
+import io.github.secnewt.dialer.voicemail.VoicemailReceiver
 import io.github.secnewt.ui.NewtLookTheme
 import io.github.secnewt.ui.NewtTheme
 import io.github.secnewt.ui.newtContainerColor
@@ -138,6 +140,9 @@ class MainActivity : ComponentActivity() {
 
     /** The number waiting for the person to answer the "make phone calls" question. */
     private var pendingCall: String? = null
+
+    /** The SIM to call voicemail on, from a tapped voicemail notification; used once. */
+    private var voicemailAccount: PhoneAccountHandle? = null
 
     private val requestCallPhone = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         // Allowed: calls directly. Not allowed: opens the phone app with the number filled in.
@@ -510,7 +515,11 @@ class MainActivity : ComponentActivity() {
         if (intent.getBooleanExtra(VoicemailNotifier.EXTRA_SETUP_NEEDED, false)) {
             openSystemSetting(SystemSetting.VOICEMAIL)
         } else {
-            placeCall(VOICEMAIL)
+            voicemailAccount = VoicemailReceiver.parcelable(
+                intent, VoicemailNotifier.EXTRA_ACCOUNT, PhoneAccountHandle::class.java,
+            )
+            // Same path as holding 1 on the dialpad, including asking to make calls the first time.
+            call(VOICEMAIL)
         }
     }
 
@@ -710,7 +719,11 @@ class MainActivity : ComponentActivity() {
     private fun say(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
     private fun placeCall(number: String) {
-        val result = if (number == VOICEMAIL) caller.callVoicemail() else caller.call(number)
+        val result = if (number == VOICEMAIL) {
+            caller.callVoicemail(voicemailAccount).also { voicemailAccount = null }
+        } else {
+            caller.call(number)
+        }
         val message = if (result == CallStart.FAILED) "No phone app was found to place the call." else null
         callMessage = message
         contactsMessage = message

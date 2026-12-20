@@ -90,6 +90,22 @@ class VoicemailRulesTest {
     }
 
     @Test
+    fun androidsMinusOneMeansUnknownNotNone() {
+        // Android sends -1 when the carrier only says voicemail is waiting.
+        assertEquals(Show(null, alert = true), VoicemailRules.decide(-1, isRefresh = false, memory = nothing).decision)
+        val swiped = VoicemailRules.dismiss(VoicemailMemory(showing = true))
+        assertEquals(StayHidden, VoicemailRules.decide(-1, isRefresh = false, memory = swiped).decision)
+    }
+
+    @Test
+    fun aFirstRealCountAfterAnUnknownSwipeIsRememberedSoTheNextOneShows() {
+        val swiped = VoicemailRules.dismiss(VoicemailMemory(showing = true, shownCount = null))
+        val first = VoicemailRules.decide(3, isRefresh = false, memory = swiped)
+        assertEquals(StayHidden, first.decision)
+        assertEquals(Show(4, alert = true), VoicemailRules.decide(4, isRefresh = false, memory = first.memory).decision)
+    }
+
+    @Test
     fun titlesSayHowMany() {
         assertEquals("New voicemail", VoicemailRules.title(null))
         assertEquals("1 new voicemail", VoicemailRules.title(1))
