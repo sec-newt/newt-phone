@@ -11,6 +11,7 @@ import android.telecom.CallAudioState
 import android.telecom.InCallService
 import io.github.secnewt.dialer.announce.CallAnnouncer
 import io.github.secnewt.dialer.calls.CallPhase
+import io.github.secnewt.dialer.calls.LiveCall
 import io.github.secnewt.dialer.calls.RingAction
 import io.github.secnewt.dialer.calls.RingRules
 import io.github.secnewt.dialer.calls.RingSituation
@@ -38,6 +39,9 @@ class DialerInCallService : InCallService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var notifier: CallNotifier
 
+    /** Calls that rang in during another call and so didn't open the call screen. */
+    private val waitingCalls = mutableSetOf<String>()
+
     override fun onCreate() {
         super.onCreate()
         notifier = CallNotifier(this)
@@ -46,6 +50,7 @@ class DialerInCallService : InCallService() {
         scope.launch {
             CallManager.calls.collect { calls ->
                 if (calls.none { it.phase == CallPhase.RINGING }) RingThrough.stop()
+                openScreenForFormerlyWaiting(calls)
             }
         }
         scope.launch {
@@ -53,9 +58,12 @@ class DialerInCallService : InCallService() {
                 .collectLatest { (calls, showing) ->
                     // Give the call screen a moment to open, so the banner doesn't pop up over it.
                     // A silenced call opens no screen, so its notification goes up straight away.
+                    // A call waiting behind the one you're on opens no screen either.
                     val primary = LiveCalls.primary(calls)
                     val ringing = primary?.phase == CallPhase.RINGING
-                    if (ringing && !showing && primary?.silenced != true) delay(BANNER_DELAY_MILLIS)
+                    val opensScreen = primary != null && primary.silenced != true &&
+                        !LiveCalls.otherCallInProgress(calls, primary.id)
+                    if (ringing && !showing && opensScreen) delay(BANNER_DELAY_MILLIS)
                     notifier.update(calls, screenShowing = showing)
                 }
         }
@@ -84,13 +92,33 @@ class DialerInCallService : InCallService() {
             }
         }
         // A silenced call only goes in the notification shade; it's still answerable from there.
+        // A second call while you're on one gets a banner with Answer and Decline instead of
+        // taking over the screen, so you can stay on the call you're in.
         // Allowed from here: Android lets a bound in-call service open its call screen.
-        if (!silenced) startActivity(InCallActivity.intent(this))
+        // Without a banner to answer from, it opens the call screen as before.
+        val waiting = incoming && !silenced && LiveCalls.isWaiting(CallManager.calls.value, id) &&
+            notifier.canShowIncomingCall()
+        if (waiting) waitingCalls += id
+        if (!silenced && !waiting) startActivity(InCallActivity.intent(this))
     }
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
         CallManager.remove(call)
+    }
+
+    /**
+     * A call that rang in during another one opened no call screen. If that other call ends
+     * while it still rings, it's an ordinary incoming call now, so the screen opens for it.
+     */
+    private fun openScreenForFormerlyWaiting(calls: List<LiveCall>) {
+        if (waitingCalls.isEmpty()) return
+        val ringing = waitingCalls.filter { LiveCalls.isRinging(calls, it) }
+        waitingCalls.retainAll(ringing.toSet())
+        val nowAlone = ringing.filter { !LiveCalls.otherCallInProgress(calls, it) }
+        if (nowAlone.isEmpty()) return
+        waitingCalls.removeAll(nowAlone.toSet())
+        if (!CallManager.screenShowing.value) startActivity(InCallActivity.intent(this))
     }
 
     /** A volume or power button press silences the call, including this app's ringtone and voice. */
@@ -182,6 +210,7 @@ class DialerInCallService : InCallService() {
 
     override fun onDestroy() {
         CallManager.service = null
+        waitingCalls.clear()
         CallManager.clear()
         notifier.cancel()
         scope.cancel()

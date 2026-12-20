@@ -22,6 +22,8 @@ data class AudioSituation(
     /** False when the phone is on silent or vibrate. */
     val ringerAudible: Boolean,
     val doNotDisturbOn: Boolean,
+    /** True while you're already on a call: a second caller gets Android's beep, not the voice. */
+    val onAnotherCall: Boolean = false,
 )
 
 /** The pure decision and wording for caller announcements, kept separate so it can be tested. */
@@ -31,6 +33,8 @@ object Announcement {
         if (settings.mode == AnnounceMode.OFF) return false
         // A call that was really silenced or blocked is not ringing, so say nothing.
         if (screening != null && screening.enforced && screening.action != CallAction.RING) return false
+        // Never talk over a call you're on; the waiting caller shows on screen instead.
+        if (situation.onAnotherCall) return false
         if (situation.doNotDisturbOn && settings.quietDuringDnd) return false
         // Headphones are private, so speaking there is fine even with the ringer off.
         if (situation.headphonesConnected) return true

@@ -97,6 +97,25 @@ class LiveCallsTest {
     }
 
     @Test
+    fun screenStaysDarkAtYourEarWhenASecondCallRings() {
+        val waiting = listOf(call("a", CallPhase.ACTIVE), call("b", CallPhase.RINGING))
+        assertTrue(LiveCalls.wantsProximitySensor(waiting, AudioState(route = AudioRoute.EARPIECE)))
+        assertFalse(LiveCalls.wantsProximitySensor(waiting, AudioState(route = AudioRoute.SPEAKER)))
+    }
+
+    @Test
+    fun aCallIsWaitingOnlyWhileItRingsBehindAnotherCall() {
+        val ringing = call("b", CallPhase.RINGING)
+        assertTrue(LiveCalls.isWaiting(listOf(call("a", CallPhase.ACTIVE), ringing), "b"))
+        assertTrue(LiveCalls.isWaiting(listOf(call("a", CallPhase.ON_HOLD), ringing), "b"))
+        // Alone, or once the first call ends, it's an ordinary incoming call again.
+        assertFalse(LiveCalls.isWaiting(listOf(ringing), "b"))
+        assertFalse(LiveCalls.isWaiting(listOf(call("a", CallPhase.ENDED), ringing), "b"))
+        // The call you're on is never the waiting one.
+        assertFalse(LiveCalls.isWaiting(listOf(call("a", CallPhase.ACTIVE), ringing), "a"))
+    }
+
+    @Test
     fun peopleOnAConferenceShowInsideIt() {
         val conference = call("conf", CallPhase.ACTIVE).copy(isConference = true, number = null)
         val calls = LiveCalls.withParticipants(

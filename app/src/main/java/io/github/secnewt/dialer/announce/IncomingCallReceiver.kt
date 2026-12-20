@@ -154,6 +154,9 @@ class IncomingCallReceiver : BroadcastReceiver() {
             headphonesConnected = headphones,
             ringerAudible = audio.ringerMode == AudioManager.RINGER_MODE_NORMAL,
             doNotDisturbOn = notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL,
+            // A second phone call ringing while you talk: the audio is already set up for a call.
+            // (Only phone calls: another app can leave its own call mode stuck on afterwards.)
+            onAnotherCall = audio.mode == AudioManager.MODE_IN_CALL,
         )
     }
 
