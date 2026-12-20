@@ -108,6 +108,17 @@ class RingRulesTest {
     }
 
     @Test
+    fun noTurnsDuringAnotherCall() {
+        // Taking turns would swap Android's quiet call-waiting beep for the full ringtone.
+        assertFalse(
+            RingRules.takeTurns(
+                isPhoneApp = true, callRingingHere = true, ringerAudible = true, ringingThrough = false,
+                otherCallInProgress = true,
+            ),
+        )
+    }
+
+    @Test
     fun neverRingsOverACallInProgress() {
         // A favorite calling while I'm on another call gets Android's call-waiting beep,
         // not an alarm-volume ringtone over the conversation.

@@ -103,8 +103,15 @@ you grant in Android's settings; you can take them back there at any time.
   Mute, Speaker (or Sound: Phone, Speaker, Bluetooth when Bluetooth is
   connected), Keypad (sends tones for "press 1 for…" menus), Hold and Add call,
   plus a wide End call button. The screen turns off against your ear.
-- **Two calls:** answering a second call puts the first on hold; a card shows
-  the held call with a Swap button.
+- **Two calls:** a call that comes in while you're on one doesn't ring out
+  loud or pull you out of another app. You hear the phone's quiet
+  call-waiting beep and get a "Call waiting" banner with Answer and Decline,
+  so you can stay on the call you're in. If the call screen is already open,
+  it shows the new caller with Answer and Decline; your call keeps going
+  either way. Held to your ear, the screen stays dark so your cheek can't
+  press anything. If your first call ends while the new one still rings, the
+  call screen opens for it. Answering puts the first call on hold; a card
+  shows the held call with a Swap button.
 - **Getting back:** a green "Return to call" strip on the main screens, and a
   notification with Answer/Decline or Hang up. While the call screen is open,
   the notification waits quietly in the shade instead of popping up over it.
@@ -193,7 +200,8 @@ unknown numbers before they ring:
   When Newt Phone is your phone app, the ringtone and the voice take turns:
   the ring pauses while the caller is announced, so the voice is never
   drowned out (vibration keeps going if "Vibrate for calls" is on). It
-  stays quiet on a silenced phone and, by default, during Do Not Disturb. Turning it on asks for Phone, Call log and
+  stays quiet on a silenced phone, while you're already on a call, and, by
+  default, during Do Not Disturb. Turning it on asks for Phone, Call log and
   Contacts access, used only on the phone. Needs a text-to-speech voice
   (for example RHVoice or eSpeak NG from F-Droid).
 

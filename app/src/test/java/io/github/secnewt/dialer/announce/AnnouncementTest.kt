@@ -32,6 +32,12 @@ class AnnouncementTest {
     }
 
     @Test
+    fun `never talks over a call you're on, even in headphones`() {
+        assertFalse(Announcement.shouldSpeak(always, speaker.copy(onAnotherCall = true), null))
+        assertFalse(Announcement.shouldSpeak(always, headphones.copy(onAnotherCall = true), null))
+    }
+
+    @Test
     fun `never speaks out loud on a silenced phone, but headphones are fine`() {
         assertFalse(Announcement.shouldSpeak(always, silentPhone, null))
         assertTrue(Announcement.shouldSpeak(always, silentPhone.copy(headphonesConnected = true), null))
