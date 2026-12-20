@@ -95,6 +95,7 @@ import io.github.secnewt.dialer.ui.SpamSettingsScreen
 import io.github.secnewt.dialer.ui.UnknownCallersScreen
 import io.github.secnewt.dialer.ui.SystemSetting
 import io.github.secnewt.dialer.ui.Tab
+import io.github.secnewt.dialer.voicemail.VoicemailNotifier
 import io.github.secnewt.ui.NewtLookTheme
 import io.github.secnewt.ui.NewtTheme
 import io.github.secnewt.ui.newtContainerColor
@@ -194,7 +195,8 @@ class MainActivity : ComponentActivity() {
         dndExplained = tipsPrefs.getBoolean(DND_EXPLAINED, false)
         spamStatusExplained = tipsPrefs.getBoolean(SPAM_STATUS_EXPLAINED, false)
         enableEdgeToEdge()
-        handleRequest(intent)
+        // A recreated screen (rotation) must not call voicemail again.
+        handleRequest(intent, recreated = savedInstanceState != null)
         val roleManager = getSystemService(RoleManager::class.java)
         setContent {
             NewtTheme {
@@ -474,10 +476,17 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Tapping the missed-call notification opens Recents; a dial request opens the dialpad,
+     * Tapping the voicemail notification calls voicemail; tapping the missed-call notification
+     * opens Recents; a dial request opens the dialpad,
      * or Contacts searched for a name when it carries one instead of a number.
      */
-    private fun handleRequest(intent: Intent?) {
+    private fun handleRequest(intent: Intent?, recreated: Boolean = false) {
+        if (intent?.component?.className == VoicemailNotifier.TAP_ALIAS) {
+            // Reopening the app from the Recents screen replays this intent; that's not a tap.
+            val fromHistory = (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+            if (!recreated && !fromHistory) voicemailTapped(intent)
+            return
+        }
         val search = ContactSearchRequest.query(
             intent?.action,
             hasNumber = intent?.data != null,
@@ -489,6 +498,19 @@ class MainActivity : ComponentActivity() {
             incomingSearch = search
         } else {
             dialRequest(intent)?.let { incomingDial = it }
+        }
+    }
+
+    /**
+     * The voicemail notification was tapped: call voicemail, the same as holding 1 on the
+     * dialpad, or open voicemail settings when the phone doesn't know the number yet.
+     */
+    private fun voicemailTapped(intent: Intent) {
+        intent.getStringExtra(VoicemailNotifier.EXTRA_SIM_KEY)?.let { VoicemailNotifier(this).dismissed(it) }
+        if (intent.getBooleanExtra(VoicemailNotifier.EXTRA_SETUP_NEEDED, false)) {
+            openSystemSetting(SystemSetting.VOICEMAIL)
+        } else {
+            placeCall(VOICEMAIL)
         }
     }
 
