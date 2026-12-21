@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.annotation.SuppressLint
 import android.telecom.PhoneAccount
+import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import android.provider.Settings
@@ -95,6 +96,8 @@ import io.github.secnewt.dialer.ui.SpamSettingsScreen
 import io.github.secnewt.dialer.ui.UnknownCallersScreen
 import io.github.secnewt.dialer.ui.SystemSetting
 import io.github.secnewt.dialer.ui.Tab
+import io.github.secnewt.dialer.voicemail.VoicemailNotifier
+import io.github.secnewt.dialer.voicemail.VoicemailReceiver
 import io.github.secnewt.ui.NewtLookTheme
 import io.github.secnewt.ui.NewtTheme
 import io.github.secnewt.ui.newtContainerColor
@@ -112,6 +115,9 @@ private const val KEY_TONE_MILLIS = 120
 
 /** Stands in for a number when the call is to voicemail. */
 private const val VOICEMAIL = "voicemail"
+
+private const val STATE_PENDING_CALL = "pending_call"
+private const val STATE_VOICEMAIL_ACCOUNT = "voicemail_account"
 
 private val ANNOUNCE_PERMISSIONS = arrayOf(
     Manifest.permission.READ_PHONE_STATE,
@@ -137,6 +143,9 @@ class MainActivity : ComponentActivity() {
 
     /** The number waiting for the person to answer the "make phone calls" question. */
     private var pendingCall: String? = null
+
+    /** The SIM to call voicemail on, from a tapped voicemail notification; used once. */
+    private var voicemailAccount: PhoneAccountHandle? = null
 
     private val requestCallPhone = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         // Allowed: calls directly. Not allowed: opens the phone app with the number filled in.
@@ -191,10 +200,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // A call waiting on the "make phone calls" question survives the screen being recreated.
+        savedInstanceState?.let {
+            pendingCall = it.getString(STATE_PENDING_CALL)
+            voicemailAccount = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                it.getParcelable(STATE_VOICEMAIL_ACCOUNT, PhoneAccountHandle::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                it.getParcelable(STATE_VOICEMAIL_ACCOUNT)
+            }
+        }
         dndExplained = tipsPrefs.getBoolean(DND_EXPLAINED, false)
         spamStatusExplained = tipsPrefs.getBoolean(SPAM_STATUS_EXPLAINED, false)
         enableEdgeToEdge()
-        handleRequest(intent)
+        // A recreated screen (rotation) must not call voicemail again.
+        handleRequest(intent, recreated = savedInstanceState != null)
         val roleManager = getSystemService(RoleManager::class.java)
         setContent {
             NewtTheme {
@@ -468,16 +488,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_PENDING_CALL, pendingCall)
+        outState.putParcelable(STATE_VOICEMAIL_ACCOUNT, voicemailAccount)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleRequest(intent)
     }
 
     /**
-     * Tapping the missed-call notification opens Recents; a dial request opens the dialpad,
+     * Tapping the voicemail notification calls voicemail; tapping the missed-call notification
+     * opens Recents; a dial request opens the dialpad,
      * or Contacts searched for a name when it carries one instead of a number.
      */
-    private fun handleRequest(intent: Intent?) {
+    private fun handleRequest(intent: Intent?, recreated: Boolean = false) {
+        if (intent?.component?.className == VoicemailNotifier.TAP_ALIAS) {
+            // Reopening the app from the Recents screen replays this intent; that's not a tap.
+            val fromHistory = (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+            if (!recreated && !fromHistory) voicemailTapped(intent)
+            return
+        }
         val search = ContactSearchRequest.query(
             intent?.action,
             hasNumber = intent?.data != null,
@@ -489,6 +522,23 @@ class MainActivity : ComponentActivity() {
             incomingSearch = search
         } else {
             dialRequest(intent)?.let { incomingDial = it }
+        }
+    }
+
+    /**
+     * The voicemail notification was tapped: call voicemail, the same as holding 1 on the
+     * dialpad, or open voicemail settings when the phone doesn't know the number yet.
+     */
+    private fun voicemailTapped(intent: Intent) {
+        intent.getStringExtra(VoicemailNotifier.EXTRA_SIM_KEY)?.let { VoicemailNotifier(this).dismissed(it) }
+        if (intent.getBooleanExtra(VoicemailNotifier.EXTRA_SETUP_NEEDED, false)) {
+            openSystemSetting(SystemSetting.VOICEMAIL)
+        } else {
+            voicemailAccount = VoicemailReceiver.parcelable(
+                intent, VoicemailNotifier.EXTRA_ACCOUNT, PhoneAccountHandle::class.java,
+            )
+            // Same path as holding 1 on the dialpad, including asking to make calls the first time.
+            call(VOICEMAIL)
         }
     }
 
@@ -688,7 +738,11 @@ class MainActivity : ComponentActivity() {
     private fun say(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
     private fun placeCall(number: String) {
-        val result = if (number == VOICEMAIL) caller.callVoicemail() else caller.call(number)
+        val result = if (number == VOICEMAIL) {
+            caller.callVoicemail(voicemailAccount).also { voicemailAccount = null }
+        } else {
+            caller.call(number)
+        }
         val message = if (result == CallStart.FAILED) "No phone app was found to place the call." else null
         callMessage = message
         contactsMessage = message

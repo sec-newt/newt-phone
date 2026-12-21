@@ -56,11 +56,11 @@ Android versions should work but aren't tested.
 
 | Permission | Why | When it's asked |
 | --- | --- | --- |
-| Phone (read phone state) | Know when the phone rings, to announce the caller | When you turn on caller announcement |
+| Phone (read phone state) | Know when the phone rings, to announce the caller; hear about new voicemail | When you turn on caller announcement (the phone app role also grants it). If you turn it off, the voicemail notification stops showing |
 | Call log | Show Recents; spot repeat callers | When you open Recents |
 | Contacts (read and write) | Show names and photos; star favorites | When you open Favorites or Contacts |
 | Make phone calls | Place calls directly | On your first call |
-| Notifications | The incoming-call and in-call notification | When you make it your phone app |
+| Notifications | The incoming-call, in-call and voicemail notifications | When you make it your phone app |
 | Full-screen alerts | Show the incoming-call screen over the lock screen | Granted with the phone app role |
 | Keep awake | Turn the screen off against your ear during a call | No prompt (harmless) |
 | Vibrate | Vibrate for a call while the ringtone takes turns with the announcement | No prompt (harmless) |
@@ -115,6 +115,16 @@ you grant in Android's settings; you can take them back there at any time.
 - **Getting back:** a green "Return to call" strip on the main screens, and a
   notification with Answer/Decline or Hang up. While the call screen is open,
   the notification waits quietly in the shade instead of popping up over it.
+- **Voicemail notification:** once this is the phone app, Newt Phone shows the
+  "new voicemail" notification instead of Android. It says "1 new voicemail"
+  (or how many, if your carrier tells the phone), or just "New voicemail". It
+  shows no time, because carriers only say that voicemail is waiting, not when
+  it was left. Tap it to call voicemail, like holding 1 on the dialpad. Swipe
+  it away and it stays away until more voicemail comes in; restarting the
+  phone or losing signal doesn't bring it back. When your carrier doesn't say
+  how many, a swiped-away notification comes back only after you've listened
+  to your voicemail and a new one arrives. To make it quieter or louder, hold
+  it and choose the "Voicemail" notification setting.
 - **Emergency calls:** once this is the phone app, 911 is placed from here like
   any other call (Android keeps its own emergency fallback if the app fails).
 - **Conference calls:** with one call on hold, Merge joins everyone into one
