@@ -40,6 +40,7 @@ class CallNotifier(private val context: Context) {
     private var ringingId: String? = null
     private var screenSeen = false
     private var postedQuietly = false
+    private var postedWaiting = false
 
     /**
      * Shows the right notification for [calls]. While the call screen is open, a ringing call's
@@ -65,10 +66,17 @@ class CallNotifier(private val context: Context) {
             // Going from quiet to loud: start over so it pops up instead of updating silently.
             if (!quiet && postedQuietly) manager.cancel(NOTIFICATION_ID)
             postedQuietly = quiet
-            buildIncoming(main, quiet = quiet, fullScreen = !screenSeen && !main.silenced)
+            // A call waiting behind the one you're on pops up as a banner, never full screen.
+            val waiting = LiveCalls.otherCallInProgress(calls, main.id)
+            // The other call ended while this one still rings: start over, so it alerts again
+            // as an ordinary incoming call and can open the call screen.
+            if (postedWaiting && !waiting) manager.cancel(NOTIFICATION_ID)
+            postedWaiting = waiting
+            buildIncoming(main, quiet = quiet, fullScreen = !screenSeen && !main.silenced && !waiting, waiting = waiting)
         } else {
             ringingId = null
             postedQuietly = false
+            postedWaiting = false
             buildOngoing(main)
         }
         try {
@@ -81,6 +89,7 @@ class CallNotifier(private val context: Context) {
     fun cancel() {
         ringingId = null
         postedQuietly = false
+        postedWaiting = false
         manager.cancel(NOTIFICATION_ID)
     }
 
@@ -90,6 +99,14 @@ class CallNotifier(private val context: Context) {
      */
     fun canShowQuietCall(): Boolean =
         canNotify() && manager.getNotificationChannel(INCOMING_QUIET_CHANNEL)
+            ?.let { it.importance != NotificationManager.IMPORTANCE_NONE } ?: false
+
+    /**
+     * Whether an incoming-call banner would really show. A waiting call skips the call screen
+     * only then; otherwise it would have no way to be answered.
+     */
+    fun canShowIncomingCall(): Boolean =
+        canNotify() && manager.getNotificationChannel(INCOMING_CHANNEL)
             ?.let { it.importance != NotificationManager.IMPORTANCE_NONE } ?: false
 
     /** Android 13 and later ask before an app may show notifications. */
@@ -104,12 +121,14 @@ class CallNotifier(private val context: Context) {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private fun buildIncoming(call: LiveCall, quiet: Boolean, fullScreen: Boolean): Notification {
+    private fun incomingText(waiting: Boolean) = if (waiting) "Call waiting" else "Incoming call"
+
+    private fun buildIncoming(call: LiveCall, quiet: Boolean, fullScreen: Boolean, waiting: Boolean): Notification {
         val open = openScreen()
         val builder = Notification.Builder(context, if (quiet) INCOMING_QUIET_CHANNEL else INCOMING_CHANNEL)
             .setSmallIcon(R.drawable.ic_call_notification)
             .setContentTitle(callTitle(call))
-            .setContentText(call.spamLabel ?: if (call.silenced) "Silenced call" else "Incoming call")
+            .setContentText(call.spamLabel ?: if (call.silenced) "Silenced call" else incomingText(waiting))
             .setCategory(Notification.CATEGORY_CALL)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

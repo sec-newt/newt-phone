@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Phone and Call log are only used for caller announcement, and only requested when it is
-         turned on. Contacts is used by announcement (names) and by Favorites.
+    <!-- Phone and Call log are used for caller announcement, and only requested when it is
+         turned on. Phone (granted with the phone app role) is also what Android requires before
+         it sends the "voicemail waiting" broadcast. Contacts is used by announcement (names)
+         and by Favorites.
          The app has no internet access, so numbers and names never leave the phone. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
@@ -96,6 +98,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Tapping the voicemail notification: calls voicemail. Not exported, so only this
+             app's own notification can open it and no other app can make it dial. -->
+        <activity-alias
+            android:name=".CallVoicemail"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
+
         <!-- The incoming-call and in-call screen. Its own task, so it can come and go
              without disturbing the rest of the app. -->
         <activity
@@ -123,6 +132,27 @@
         <!-- Answer, Decline and Hang up from the notification; not reachable by other apps. -->
         <receiver
             android:name=".incall.CallActionReceiver"
+            android:exported="false" />
+
+        <!-- Android's phone service asks the default phone app to show the voicemail
+             notification; with this receiver it stops posting its own (which showed a wrong
+             time and came back after being swiped away). Only senders holding
+             MODIFY_PHONE_STATE get through: Android's phone service has it, ordinary apps
+             can't. Direct-boot aware, since it can arrive before the phone is unlocked. -->
+        <receiver
+            android:name=".voicemail.VoicemailReceiver"
+            android:directBootAware="true"
+            android:exported="true"
+            android:permission="android.permission.MODIFY_PHONE_STATE">
+            <intent-filter>
+                <action android:name="android.telephony.action.SHOW_VOICEMAIL_NOTIFICATION" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The voicemail notification was swiped away; not reachable by other apps. -->
+        <receiver
+            android:name=".voicemail.VoicemailDismissReceiver"
+            android:directBootAware="true"
             android:exported="false" />
 
         <!-- Lets the app hold the "Caller ID & spam app" role and see calls before they ring. -->

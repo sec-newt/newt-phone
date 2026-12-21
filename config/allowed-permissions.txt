@@ -8,6 +8,8 @@ io.github.secnewt.dialer.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 #
 # Caller announcement (off by default; asked for only when turned on):
 # know when a call rings, read the caller's number, and look up the contact name.
+# Read phone state is also required by Android to receive the voicemail-waiting
+# broadcast (the phone app role grants it).
 android.permission.READ_PHONE_STATE
 android.permission.READ_CALL_LOG
 android.permission.READ_CONTACTS

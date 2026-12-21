@@ -56,11 +56,11 @@ Android versions should work but aren't tested.
 
 | Permission | Why | When it's asked |
 | --- | --- | --- |
-| Phone (read phone state) | Know when the phone rings, to announce the caller | When you turn on caller announcement |
+| Phone (read phone state) | Know when the phone rings, to announce the caller; hear about new voicemail | When you turn on caller announcement (the phone app role also grants it). If you turn it off, the voicemail notification stops showing |
 | Call log | Show Recents; spot repeat callers | When you open Recents |
 | Contacts (read and write) | Show names and photos; star favorites | When you open Favorites or Contacts |
 | Make phone calls | Place calls directly | On your first call |
-| Notifications | The incoming-call and in-call notification | When you make it your phone app |
+| Notifications | The incoming-call, in-call and voicemail notifications | When you make it your phone app |
 | Full-screen alerts | Show the incoming-call screen over the lock screen | Granted with the phone app role |
 | Keep awake | Turn the screen off against your ear during a call | No prompt (harmless) |
 | Vibrate | Vibrate for a call while the ringtone takes turns with the announcement | No prompt (harmless) |
@@ -82,10 +82,13 @@ you grant in Android's settings; you can take them back there at any time.
   Recents and Contacts, or tap a tab at the bottom.
 - **Tap-and-hold menus:** tap or hold a call in Recents to copy the number,
   add it to contacts, send a text, edit it before calling, or block it. Tap
-  the number on the dialpad to paste a number in (or copy, save or text it).
-  Hold a contact or a Favorites tile to edit it in your contacts app, or copy
-  or text its number; a contact's page has an "Edit in Contacts" button, and
-  tapping one of its numbers gives the same number menu.
+  ⋮ next to the dialpad's Call button to paste a number in (or copy, save or text it).
+  Hold a contact to edit it in your contacts app, or copy or text its number.
+  Hold a Favorites tile to open, text, edit or remove that person. A contact's
+  page has a ✏ (edit) button at the top right, and tapping one of its numbers
+  gives the same number menu. Tap or hold a call in Checked calls to block,
+  unblock, copy, text or save its number. TalkBack offers every one of these
+  menus as actions on the row or tile.
 - **Keypad sounds:** a short tone for each dialpad key (on by default, quiet
   when the phone is on silent or vibrate), in Settings, Phone settings.
 - **Phone settings:** shortcuts to Android's own screens for ringtone and
@@ -100,11 +103,28 @@ you grant in Android's settings; you can take them back there at any time.
   Mute, Speaker (or Sound: Phone, Speaker, Bluetooth when Bluetooth is
   connected), Keypad (sends tones for "press 1 for…" menus), Hold and Add call,
   plus a wide End call button. The screen turns off against your ear.
-- **Two calls:** answering a second call puts the first on hold; a card shows
-  the held call with a Swap button.
+- **Two calls:** a call that comes in while you're on one doesn't ring out
+  loud or pull you out of another app. You hear the phone's quiet
+  call-waiting beep and get a "Call waiting" banner with Answer and Decline,
+  so you can stay on the call you're in. If the call screen is already open,
+  it shows the new caller with Answer and Decline; your call keeps going
+  either way. Held to your ear, the screen stays dark so your cheek can't
+  press anything. If your first call ends while the new one still rings, the
+  call screen opens for it. Answering puts the first call on hold; a card
+  shows the held call with a Swap button.
 - **Getting back:** a green "Return to call" strip on the main screens, and a
   notification with Answer/Decline or Hang up. While the call screen is open,
   the notification waits quietly in the shade instead of popping up over it.
+- **Voicemail notification:** once this is the phone app, Newt Phone shows the
+  "new voicemail" notification instead of Android. It says "1 new voicemail"
+  (or how many, if your carrier tells the phone), or just "New voicemail". It
+  shows no time, because carriers only say that voicemail is waiting, not when
+  it was left. Tap it to call voicemail, like holding 1 on the dialpad. Swipe
+  it away and it stays away until more voicemail comes in; restarting the
+  phone or losing signal doesn't bring it back. When your carrier doesn't say
+  how many, a swiped-away notification comes back only after you've listened
+  to your voicemail and a new one arrives. To make it quieter or louder, hold
+  it and choose the "Voicemail" notification setting.
 - **Emergency calls:** once this is the phone app, 911 is placed from here like
   any other call (Android keeps its own emergency fallback if the app fails).
 - **Conference calls:** with one call on hold, Merge joins everyone into one
@@ -131,8 +151,8 @@ button on every tab.
 - **Recents:** the phone's call history (asked for when you open it), with
   missed calls in red, back-to-back calls grouped ("Incoming, 2 calls"),
   "Likely spam" or "Blocked number" labels from spam screening, and a Call
-  button on every row. A panel at the top shows spam protection and caller
-  announcement, and opens the screened-calls list.
+  button on every row. Spam protection and caller announcement are in Settings
+  (the ⚙ at the top); if spam protection is off, Recents shows a button to turn it on.
 - **Dialpad:** big keys with letters, hold 0 for +, hold delete to clear,
   and matching contacts appear after 3 digits.
 - **Calling:** the first call asks to "make and manage phone calls"; after
@@ -141,10 +161,11 @@ button on every tab.
   (911) go through the stock phone app, which shows the number so one tap
   places the call.
 
-- **Favorites:** a grid of photo tiles. Tap a tile to call, or the corner
-  button to open the contact. A card above it
-  says what Do Not Disturb lets ring (with a shortcut to its settings if it
-  isn't set to "Starred contacts").
+- **Favorites:** a grid of photo tiles. Tap a tile to call; press and hold it
+  for Open contact, Send a text, Edit contact and Remove from favorites. If
+  Do Not Disturb lets no calls ring, not even favorites, a note above the tiles
+  says so: the full explanation the first time, then a one-line chip you can tap
+  to read it again and open Do Not Disturb's settings.
 - **Contacts:** search by name or number, and tap the star to add or remove a
   favorite. Stars are saved in the phone's own contacts, so Do Not Disturb's
   "Starred contacts" exception and other apps see them. Needs Contacts access
@@ -156,6 +177,9 @@ button on every tab.
 The app takes the "Caller ID & spam app" role and checks calls from
 unknown numbers before they ring:
 
+- **Checked calls** (Settings, Spam protection): every call it checked, by day,
+  with what it did or would have done and why. Its explanation shows until you
+  tap "Got it", then shrinks to a one-line chip.
 - **Spam settings:** a protection level (Off, Balanced, Strict) and five plain
   choices (Ring, Silence or Block) for new numbers, made-up numbers, likely spam,
   hidden numbers and copycat numbers. Tapping a row explains it.
@@ -186,7 +210,8 @@ unknown numbers before they ring:
   When Newt Phone is your phone app, the ringtone and the voice take turns:
   the ring pauses while the caller is announced, so the voice is never
   drowned out (vibration keeps going if "Vibrate for calls" is on). It
-  stays quiet on a silenced phone and, by default, during Do Not Disturb. Turning it on asks for Phone, Call log and
+  stays quiet on a silenced phone, while you're already on a call, and, by
+  default, during Do Not Disturb. Turning it on asks for Phone, Call log and
   Contacts access, used only on the phone. Needs a text-to-speech voice
   (for example RHVoice or eSpeak NG from F-Droid).
 

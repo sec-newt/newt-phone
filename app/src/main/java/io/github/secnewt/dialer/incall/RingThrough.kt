@@ -17,6 +17,7 @@ import android.provider.Settings
 import android.telecom.TelecomManager
 import android.util.Log
 import io.github.secnewt.dialer.calls.CallPhase
+import io.github.secnewt.dialer.calls.LiveCalls
 import io.github.secnewt.dialer.calls.RingRules
 
 /**
@@ -69,12 +70,19 @@ object RingThrough {
         val audio = context.getSystemService(AudioManager::class.java)
         val telecom = context.getSystemService(TelecomManager::class.java)
         val isPhoneApp = telecom.defaultDialerPackage == context.packageName
-        val callRingingHere = CallManager.calls.value.any { it.phase == CallPhase.RINGING }
+        val calls = CallManager.calls.value
+        val ringingCall = calls.firstOrNull { it.phase == CallPhase.RINGING }
+        val callRingingHere = ringingCall != null
+        val otherCall = ringingCall != null && LiveCalls.otherCallInProgress(calls, ringingCall.id)
         val ringerAudible = audio.ringerMode == AudioManager.RINGER_MODE_NORMAL
-        val turns = RingRules.takeTurns(isPhoneApp, callRingingHere, ringerAudible, ringingThrough = active)
+        val turns = RingRules.takeTurns(isPhoneApp, callRingingHere, ringerAudible, ringingThrough = active, otherCall)
         if (!turns) {
             // Why the voice and the ringtone will overlap this time (no caller details).
-            Log.i(TAG, "Not taking turns: phoneApp=$isPhoneApp callRingingHere=$callRingingHere ringerAudible=$ringerAudible")
+            Log.i(
+                TAG,
+                "Not taking turns: phoneApp=$isPhoneApp callRingingHere=$callRingingHere " +
+                    "ringerAudible=$ringerAudible otherCall=$otherCall",
+            )
             return false
         }
         if (active) return true

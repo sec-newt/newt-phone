@@ -90,6 +90,12 @@ enum class DndCalls { STARRED, CONTACTS, ANYONE, NONE, UNKNOWN }
 data class DndAdvice(val message: String, val suggestSettings: Boolean)
 
 object Dnd {
+    /**
+     * Whether Do Not Disturb would keep favorites from ringing. Only then does Favorites say
+     * anything about it; letting everyone or all contacts ring still lets favorites through.
+     */
+    fun blocksFavorites(calls: DndCalls): Boolean = calls == DndCalls.NONE
+
     fun advice(calls: DndCalls): DndAdvice = when (calls) {
         DndCalls.STARRED -> DndAdvice("During Do Not Disturb, only your favorites can ring.", suggestSettings = false)
         DndCalls.CONTACTS -> DndAdvice(

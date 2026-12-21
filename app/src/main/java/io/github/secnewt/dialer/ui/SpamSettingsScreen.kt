@@ -71,6 +71,7 @@ fun SpamSettingsScreen(
     onRingSettingsChange: (RingSettings) -> Unit = {},
     onOpenUnknownCallers: () -> Unit = {},
     roleHeld: Boolean? = null,
+    onOpenCheckedCalls: () -> Unit = {},
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = newtContainerColor()) {
         LazyColumn(
@@ -120,7 +121,7 @@ fun SpamSettingsScreen(
                         label = { if (it) "Watch" else "Block" },
                         onSelect = { onSettingsChange(settings.copy(observeOnly = it)) },
                         explanation = if (settings.observeOnly) {
-                            "Every call rings. Recents shows what would have been stopped."
+                            "Every call rings. Checked calls shows what would have been stopped."
                         } else {
                             "The rules are applied to real calls."
                         },
@@ -128,6 +129,7 @@ fun SpamSettingsScreen(
                     )
                     NewtValueRow("Unknown callers", levelName(settings.level), onClick = onOpenUnknownCallers)
                     NewtValueRow("Block list", blockListCount(blockListSize), onClick = onOpenBlockList)
+                    NewtValueRow("Checked calls", null, onClick = onOpenCheckedCalls, hint = "What it caught, by day")
                 }
             }
 

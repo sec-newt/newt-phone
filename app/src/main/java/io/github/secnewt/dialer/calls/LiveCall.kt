@@ -155,9 +155,18 @@ object LiveCalls {
     fun otherCallInProgress(calls: List<LiveCall>, id: String): Boolean =
         calls.any { it.id != id && it.phase in setOf(CallPhase.ACTIVE, CallPhase.ON_HOLD, CallPhase.DIALING) }
 
-    /** The screen goes dark against your ear only while the sound comes out of the earpiece. */
-    fun wantsProximitySensor(calls: List<LiveCall>, audio: AudioState): Boolean {
-        val main = primary(calls) ?: return false
-        return audio.route == AudioRoute.EARPIECE && main.phase in setOf(CallPhase.DIALING, CallPhase.ACTIVE)
-    }
+    /**
+     * A call ringing in while you're already on one: it gets a banner and Android's beep,
+     * not the call screen popping up or the full ringtone.
+     */
+    fun isWaiting(calls: List<LiveCall>, id: String): Boolean =
+        isRinging(calls, id) && otherCallInProgress(calls, id)
+
+    /**
+     * The screen goes dark against your ear only while the sound comes out of the earpiece.
+     * It stays dark when a second call rings in, so your cheek can't answer or decline it.
+     */
+    fun wantsProximitySensor(calls: List<LiveCall>, audio: AudioState): Boolean =
+        audio.route == AudioRoute.EARPIECE &&
+            topLevel(calls).any { it.phase in setOf(CallPhase.DIALING, CallPhase.ACTIVE) }
 }

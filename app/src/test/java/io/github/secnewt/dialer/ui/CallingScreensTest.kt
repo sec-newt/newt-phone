@@ -108,10 +108,7 @@ class CallingScreensTest {
                     hasAccess = hasAccess,
                     screened = screened,
                     roleHeld = roleHeld,
-                    observeOnly = true,
-                    announceMode = AnnounceMode.ALWAYS,
                     onOpenSettings = {},
-                    onOpenSpamProtection = {},
                     onEnableSpamProtection = {},
                     onAllowAccess = {},
                     onCall = onCall,
@@ -180,21 +177,32 @@ class CallingScreensTest {
     }
 
     @Test
-    fun statusChipsOpenTheirScreens() {
-        var spam = 0
-        var settings = 0
+    fun statusLivesInSettingsNotOnRecents() {
+        var enabled = 0
         composeRule.showScreen {
             RecentsScreen(
                 groups = CallHistory.group(calls, zone), hasAccess = true, screened = screened, roleHeld = true,
-                observeOnly = true, announceMode = AnnounceMode.ALWAYS,
-                onOpenSettings = { settings++ }, onOpenSpamProtection = { spam++ }, onEnableSpamProtection = {},
+                onOpenSettings = {}, onEnableSpamProtection = { enabled++ },
                 onAllowAccess = {}, onCall = {}, now = now,
             )
         }
-        composeRule.onNodeWithText("Spam: Watching").performClick()
-        composeRule.onNodeWithText("Announce: Always").performClick()
-        assertEquals(1, spam)
-        assertEquals(1, settings)
+        composeRule.onNodeWithText("Spam: Watching").assertDoesNotExist()
+        composeRule.onNodeWithText("Announce: Always").assertDoesNotExist()
+        composeRule.onNodeWithText("Turn on spam protection").assertDoesNotExist()
+    }
+
+    @Test
+    fun recentsStillAsksToTurnOnSpamProtectionWhenItIsOff() {
+        var enabled = 0
+        composeRule.showScreen {
+            RecentsScreen(
+                groups = CallHistory.group(calls, zone), hasAccess = true, screened = screened, roleHeld = false,
+                onOpenSettings = {}, onEnableSpamProtection = { enabled++ },
+                onAllowAccess = {}, onCall = {}, now = now,
+            )
+        }
+        composeRule.onNodeWithText("Turn on spam protection").performClick()
+        assertEquals(1, enabled)
     }
 
     @Test
@@ -269,7 +277,7 @@ class CallingScreensTest {
                 DialpadScreen("5550197731", {}, contacts, onCall = {}, onBack = {}, onNumberAction = { a, n -> actions += a to n })
             }
         }
-        composeRule.onNodeWithText("More").performClick()
+        composeRule.onNodeWithContentDescription("More options").performClick()
         listOf("Paste number", "Copy number", "Add to contacts", "Send a text").forEach {
             composeRule.onNodeWithText(it).assertIsDisplayed()
         }
