@@ -40,7 +40,12 @@ class VoicemailNotifier(context: Context) {
      */
     fun update(simKey: String, account: PhoneAccountHandle?, count: Int?, isRefresh: Boolean, setupNeeded: Boolean) {
         val outcome = synchronized(LOCK) {
-            VoicemailRules.decide(count, isRefresh, load(simKey)).also { save(simKey, it.memory) }
+            val outcome = VoicemailRules.decide(count, isRefresh, load(simKey))
+            // With notifications off nothing can show, so don't remember it as shown: once
+            // they're back on, the next broadcast still counts as news and alerts.
+            if (outcome.decision is VoicemailDecision.Show && !canNotify()) return
+            save(simKey, outcome.memory)
+            outcome
         }
         when (val decision = outcome.decision) {
             is VoicemailDecision.Show -> post(simKey, account, decision, setupNeeded)

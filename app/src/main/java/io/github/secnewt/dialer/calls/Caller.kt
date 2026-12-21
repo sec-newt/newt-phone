@@ -66,7 +66,10 @@ class Caller(private val context: Context) {
             }
         }
         return try {
-            context.startActivity(Intent(Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val dial = Intent(Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            // Asks the phone app for the same SIM; one that ignores it uses the default SIM.
+            account?.let { dial.putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it) }
+            context.startActivity(dial)
             CallStart.OPENED_PHONE_APP
         } catch (e: ActivityNotFoundException) {
             CallStart.FAILED

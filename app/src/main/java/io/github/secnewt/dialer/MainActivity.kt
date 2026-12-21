@@ -116,6 +116,9 @@ private const val KEY_TONE_MILLIS = 120
 /** Stands in for a number when the call is to voicemail. */
 private const val VOICEMAIL = "voicemail"
 
+private const val STATE_PENDING_CALL = "pending_call"
+private const val STATE_VOICEMAIL_ACCOUNT = "voicemail_account"
+
 private val ANNOUNCE_PERMISSIONS = arrayOf(
     Manifest.permission.READ_PHONE_STATE,
     Manifest.permission.READ_CALL_LOG,
@@ -197,6 +200,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // A call waiting on the "make phone calls" question survives the screen being recreated.
+        savedInstanceState?.let {
+            pendingCall = it.getString(STATE_PENDING_CALL)
+            voicemailAccount = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                it.getParcelable(STATE_VOICEMAIL_ACCOUNT, PhoneAccountHandle::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                it.getParcelable(STATE_VOICEMAIL_ACCOUNT)
+            }
+        }
         dndExplained = tipsPrefs.getBoolean(DND_EXPLAINED, false)
         spamStatusExplained = tipsPrefs.getBoolean(SPAM_STATUS_EXPLAINED, false)
         enableEdgeToEdge()
@@ -473,6 +486,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_PENDING_CALL, pendingCall)
+        outState.putParcelable(STATE_VOICEMAIL_ACCOUNT, voicemailAccount)
     }
 
     override fun onNewIntent(intent: Intent) {
