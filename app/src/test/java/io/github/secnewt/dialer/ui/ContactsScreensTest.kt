@@ -1,25 +1,35 @@
 package io.github.secnewt.dialer.ui
 
 import android.graphics.Bitmap
-import androidx.compose.material3.Scaffold
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.test.assertHeightIsAtLeast
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -29,30 +39,20 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.github.takahirom.roborazzi.checkRoboAccessibility
 import io.github.secnewt.dialer.contacts.Contact
+import io.github.secnewt.dialer.contacts.Dnd
 import io.github.secnewt.dialer.contacts.DndCalls
 import io.github.secnewt.dialer.contacts.PhoneEntry
+import io.github.secnewt.ui.NewtLook
+import io.github.secnewt.ui.NewtLookTheme
 import io.github.secnewt.ui.NewtTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
-import io.github.secnewt.dialer.contacts.Dnd
-import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.assert
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import io.github.secnewt.ui.NewtLook
-import io.github.secnewt.ui.NewtLookTheme
 
 /** Screenshots, accessibility checks and taps for Favorites, Contacts and a contact's page. */
 @RunWith(AndroidJUnit4::class)
@@ -66,16 +66,26 @@ class ContactsScreensTest {
 
     private val contacts = listOf(
         Contact(
-            1, "Mom", starred = true, phones = listOf(PhoneEntry("5550197731", "Mobile")),
-            photoUri = "test://mom", thumbnailUri = "test://mom",
+            1,
+            "Mom",
+            starred = true,
+            phones = listOf(PhoneEntry("5550197731", "Mobile")),
+            photoUri = "test://mom",
+            thumbnailUri = "test://mom",
         ),
         Contact(
-            2, "Alex Rivera", starred = true,
+            2,
+            "Alex Rivera",
+            starred = true,
             phones = listOf(PhoneEntry("5550142290", "Mobile"), PhoneEntry("5550148800", "Work")),
         ),
         Contact(
-            3, "Dr. Patel's office", starred = true, phones = listOf(PhoneEntry("5550161234", "Work")),
-            photoUri = "test://patel", thumbnailUri = "test://patel",
+            3,
+            "Dr. Patel's office",
+            starred = true,
+            phones = listOf(PhoneEntry("5550161234", "Work")),
+            photoUri = "test://patel",
+            thumbnailUri = "test://patel",
         ),
         Contact(5, "Jordan", starred = true, phones = listOf(PhoneEntry("5550170000", "Mobile"))),
         Contact(6, "DART Paratransit reservations", starred = true, phones = listOf(PhoneEntry("2145550100", "Work"))),
@@ -398,7 +408,11 @@ class ContactsScreensTest {
         composeRule.setContent {
             NewtTheme(darkTheme = true) {
                 ContactDetailScreen(
-                    contacts[1], DndCalls.STARRED, onBack = {}, onToggleStar = {}, onCall = {},
+                    contacts[1],
+                    DndCalls.STARRED,
+                    onBack = {},
+                    onToggleStar = {},
+                    onCall = {},
                     onContactAction = { a, _, n -> actions += a to n },
                     isBlocked = { it == "5550148800" },
                 )
@@ -418,7 +432,11 @@ class ContactsScreensTest {
         composeRule.setContent {
             NewtTheme(darkTheme = true) {
                 ContactDetailScreen(
-                    contacts[1], DndCalls.STARRED, onBack = {}, onToggleStar = {}, onCall = { called += it },
+                    contacts[1],
+                    DndCalls.STARRED,
+                    onBack = {},
+                    onToggleStar = {},
+                    onCall = { called += it },
                     onContactAction = { a, _, n -> actions += a to n },
                 )
             }

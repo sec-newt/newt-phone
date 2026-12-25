@@ -10,18 +10,18 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.secnewt.dialer.calls.RingSettings
+import io.github.secnewt.ui.NewtSwitchRow
+import io.github.secnewt.ui.NewtValueRow
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import io.github.secnewt.ui.NewtSwitchRow
-import io.github.secnewt.ui.NewtValueRow
 
 /** "10:00 PM" for 22 * 60, in the phone's own clock style. */
 fun quietTimeLabel(minutesAfterMidnight: Int): String =

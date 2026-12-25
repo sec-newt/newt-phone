@@ -123,7 +123,7 @@ class LiveCallsTest {
                 call("a", CallPhase.ACTIVE).copy(parentId = "conf", name = "Mom"),
                 conference,
                 call("b", CallPhase.ACTIVE).copy(parentId = "conf", name = "Alex"),
-            )
+            ),
         )
         val main = LiveCalls.primary(calls)
         assertEquals("conf", main?.id)

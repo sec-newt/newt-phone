@@ -99,7 +99,9 @@ class VoicemailNotifier(context: Context) {
             .putExtra(EXTRA_SETUP_NEEDED, setupNeeded)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return PendingIntent.getActivity(
-            context, simKey.hashCode(), intent,
+            context,
+            simKey.hashCode(),
+            intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
     }
@@ -107,7 +109,9 @@ class VoicemailNotifier(context: Context) {
     private fun dismissIntent(simKey: String): PendingIntent {
         val intent = Intent(context, VoicemailDismissReceiver::class.java).putExtra(EXTRA_SIM_KEY, simKey)
         return PendingIntent.getBroadcast(
-            context, simKey.hashCode(), intent,
+            context,
+            simKey.hashCode(),
+            intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
     }

@@ -30,7 +30,9 @@ class CallNotifier(private val context: Context) {
         incoming.setSound(null, null)
         incoming.enableVibration(false)
         val incomingQuiet = NotificationChannel(
-            INCOMING_QUIET_CHANNEL, "Incoming calls (quiet)", NotificationManager.IMPORTANCE_LOW,
+            INCOMING_QUIET_CHANNEL,
+            "Incoming calls (quiet)",
+            NotificationManager.IMPORTANCE_LOW,
         )
         val ongoing = NotificationChannel(ONGOING_CHANNEL, "Calls in progress", NotificationManager.IMPORTANCE_LOW)
         manager.createNotificationChannels(listOf(incoming, incomingQuiet, ongoing))
@@ -117,7 +119,9 @@ class CallNotifier(private val context: Context) {
     }
 
     private fun openScreen(): PendingIntent = PendingIntent.getActivity(
-        context, 0, InCallActivity.intent(context),
+        context,
+        0,
+        InCallActivity.intent(context),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
@@ -161,7 +165,9 @@ class CallNotifier(private val context: Context) {
             .setAction(action)
             .putExtra(CallActionReceiver.EXTRA_CALL_ID, callId)
         val pending = PendingIntent.getBroadcast(
-            context, requestCode, intent,
+            context,
+            requestCode,
+            intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val icon = Icon.createWithResource(context, R.drawable.ic_call_notification)

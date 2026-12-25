@@ -24,8 +24,11 @@ class CallerLookup(private val context: Context) {
             try {
                 val uri = Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
                 val columns = arrayOf(
-                    PhoneLookup.DISPLAY_NAME, PhoneLookup.PHOTO_THUMBNAIL_URI, PhoneLookup.STARRED,
-                    PhoneLookup.TYPE, PhoneLookup.LABEL,
+                    PhoneLookup.DISPLAY_NAME,
+                    PhoneLookup.PHOTO_THUMBNAIL_URI,
+                    PhoneLookup.STARRED,
+                    PhoneLookup.TYPE,
+                    PhoneLookup.LABEL,
                 )
                 context.contentResolver.query(uri, columns, null, null, null)?.use { cursor ->
                     if (cursor.moveToFirst()) {
@@ -54,8 +57,14 @@ class CallerLookup(private val context: Context) {
         }
         val (talkedAt, talkedFor) = lastTalked(number)
         return CallerInfo(
-            name = name, photoUri = photo, spamLabel = spam, isEmergency = emergency, starred = starred,
-            numberType = numberType, lastTalkedMillis = talkedAt, lastTalkedSeconds = talkedFor,
+            name = name,
+            photoUri = photo,
+            spamLabel = spam,
+            isEmergency = emergency,
+            starred = starred,
+            numberType = numberType,
+            lastTalkedMillis = talkedAt,
+            lastTalkedSeconds = talkedFor,
         )
     }
 

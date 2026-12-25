@@ -1,14 +1,25 @@
 package io.github.secnewt.dialer.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -25,18 +36,7 @@ import io.github.secnewt.dialer.screening.ScreenedCall
 import io.github.secnewt.dialer.screening.Verification
 import io.github.secnewt.ui.NewtTheme
 import org.junit.Assert.assertEquals
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.performTouchInput
 import org.junit.Assert.assertTrue
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -109,23 +109,39 @@ class SpamProtectionScreenTest {
 
     @Test
     fun offLargestFont() = render(
-        "spam-protection_off_light_font200", roleHeld = false, calls = emptyList(), dark = false, fontScale = 2f,
+        "spam-protection_off_light_font200",
+        roleHeld = false,
+        calls = emptyList(),
+        dark = false,
+        fontScale = 2f,
     )
 
     @Test
     fun onWithCallsDarkLargestFont() = render(
-        "spam-protection_on_calls_dark_font200", roleHeld = true, calls = sampleCalls, dark = true, fontScale = 2f,
+        "spam-protection_on_calls_dark_font200",
+        roleHeld = true,
+        calls = sampleCalls,
+        dark = true,
+        fontScale = 2f,
     )
 
     @Test
     fun onExplainedDark() = render(
-        "spam-protection_on_chip_dark", roleHeld = true, calls = sampleCalls, dark = true, statusExplained = true,
+        "spam-protection_on_chip_dark",
+        roleHeld = true,
+        calls = sampleCalls,
+        dark = true,
+        statusExplained = true,
     )
 
     @Test
     fun onExplainedDarkLargestFont() = render(
         // One call, so no row is cut off by the bottom edge (the checker can't read a sliver's colors).
-        "spam-protection_on_chip_dark_font200", roleHeld = true, calls = sampleCalls.take(1), dark = true, fontScale = 2f,
+        "spam-protection_on_chip_dark_font200",
+        roleHeld = true,
+        calls = sampleCalls.take(1),
+        dark = true,
+        fontScale = 2f,
         statusExplained = true,
     )
 
@@ -135,8 +151,13 @@ class SpamProtectionScreenTest {
         composeRule.setContent {
             NewtTheme(darkTheme = true) {
                 SpamProtectionScreen(
-                    roleHeld = true, recentCalls = sampleCalls, onEnable = {}, now = now, onBack = {},
-                    statusExplained = explained, onStatusExplained = { explained = true },
+                    roleHeld = true,
+                    recentCalls = sampleCalls,
+                    onEnable = {},
+                    now = now,
+                    onBack = {},
+                    statusExplained = explained,
+                    onStatusExplained = { explained = true },
                 )
             }
         }
@@ -167,8 +188,13 @@ class SpamProtectionScreenTest {
         composeRule.setContent {
             NewtTheme(darkTheme = true) {
                 SpamProtectionScreen(
-                    roleHeld = true, recentCalls = calls, onEnable = {}, now = now,
-                    blockRules = listOf(BlockRule.Number("8005550000")), onBlock = onBlock, onUnblock = onUnblock,
+                    roleHeld = true,
+                    recentCalls = calls,
+                    onEnable = {},
+                    now = now,
+                    blockRules = listOf(BlockRule.Number("8005550000")),
+                    onBlock = onBlock,
+                    onUnblock = onUnblock,
                     onNumberAction = onNumberAction,
                 )
             }

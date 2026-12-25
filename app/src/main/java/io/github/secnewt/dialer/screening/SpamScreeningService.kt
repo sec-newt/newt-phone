@@ -1,9 +1,9 @@
 package io.github.secnewt.dialer.screening
 
+import android.os.SystemClock
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.telecom.Connection
-import android.os.SystemClock
 import android.util.Log
 
 /**
@@ -58,7 +58,7 @@ class SpamScreeningService : CallScreeningService() {
                 action = decision.action,
                 reason = decision.reason,
                 enforced = enforced,
-            )
+            ),
         )
         // Never log the phone number itself to the system log.
         Log.i(

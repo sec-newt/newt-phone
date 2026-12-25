@@ -14,13 +14,13 @@ import android.provider.ContactsContract.PhoneLookup
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import android.util.Log
-import java.time.LocalTime
 import io.github.secnewt.dialer.calls.RingRules
 import io.github.secnewt.dialer.incall.RingThrough
 import io.github.secnewt.dialer.screening.PhoneNumbers
 import io.github.secnewt.dialer.screening.ScreenedCall
 import io.github.secnewt.dialer.screening.ScreeningLog
 import io.github.secnewt.dialer.screening.SpamSettingsStore
+import java.time.LocalTime
 
 /**
  * Hears when the phone starts ringing (including calls from contacts, which never

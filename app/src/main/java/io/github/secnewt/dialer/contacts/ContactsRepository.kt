@@ -26,7 +26,9 @@ class ContactsRepository(private val context: Context) {
         resolver.query(
             Phone.CONTENT_URI,
             arrayOf(Phone.CONTACT_ID, Phone.NUMBER, Phone.TYPE, Phone.LABEL),
-            null, null, null,
+            null,
+            null,
+            null,
         )?.use { cursor ->
             while (cursor.moveToNext()) {
                 val number = cursor.getString(1) ?: continue
@@ -44,7 +46,8 @@ class ContactsRepository(private val context: Context) {
                 Contacts.PHOTO_URI,
                 Contacts.PHOTO_THUMBNAIL_URI,
             ),
-            null, null,
+            null,
+            null,
             "${Contacts.DISPLAY_NAME_PRIMARY} COLLATE LOCALIZED ASC",
         )?.use { cursor ->
             while (cursor.moveToNext()) {

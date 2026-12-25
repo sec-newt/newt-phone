@@ -1,38 +1,27 @@
 package io.github.secnewt.dialer.ui
 
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.material3.AlertDialog
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.onLongClick
-import io.github.secnewt.dialer.incall.ToneSender
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -41,8 +30,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -54,16 +45,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import io.github.secnewt.ui.NewtTone
-import io.github.secnewt.ui.NewtPrimaryButton
-import io.github.secnewt.ui.NewtButton
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.disabled
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -73,16 +59,24 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.secnewt.dialer.calls.AudioRoute
 import io.github.secnewt.dialer.calls.AudioState
 import io.github.secnewt.dialer.calls.CallPhase
@@ -90,10 +84,16 @@ import io.github.secnewt.dialer.calls.Dialpad
 import io.github.secnewt.dialer.calls.LiveCall
 import io.github.secnewt.dialer.calls.LiveCalls
 import io.github.secnewt.dialer.contacts.Contact
+import io.github.secnewt.dialer.incall.ToneSender
+import io.github.secnewt.ui.NewtButton
 import io.github.secnewt.ui.NewtFonts
-import kotlinx.coroutines.delay
+import io.github.secnewt.ui.NewtPrimaryButton
+import io.github.secnewt.ui.NewtTone
 import io.github.secnewt.ui.neonOutline
 import io.github.secnewt.ui.newtContainerColor
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** What the call screen's buttons do. */
 data class CallActions(
@@ -794,7 +794,12 @@ private fun SendTonesDialog(prompt: String, onSend: () -> Unit, onCancel: () -> 
 private fun Modifier.holdToCopy(onCopy: () -> Unit): Modifier = this
     .heightIn(min = 48.dp)
     .pointerInput(onCopy) { detectTapGestures(onLongPress = { onCopy() }) }
-    .semantics { onLongClick(label = "Copy number") { onCopy(); true } }
+    .semantics {
+        onLongClick(label = "Copy number") {
+            onCopy()
+            true
+        }
+    }
     .wrapContentHeight()
 
 /** A green strip on the main screens while a call is going, to get back to it. */

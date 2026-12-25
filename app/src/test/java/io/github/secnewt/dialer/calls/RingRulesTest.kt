@@ -112,7 +112,10 @@ class RingRulesTest {
         // Taking turns would swap Android's quiet call-waiting beep for the full ringtone.
         assertFalse(
             RingRules.takeTurns(
-                isPhoneApp = true, callRingingHere = true, ringerAudible = true, ringingThrough = false,
+                isPhoneApp = true,
+                callRingingHere = true,
+                ringerAudible = true,
+                ringingThrough = false,
                 otherCallInProgress = true,
             ),
         )

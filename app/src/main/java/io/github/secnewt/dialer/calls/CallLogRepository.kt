@@ -22,10 +22,17 @@ class CallLogRepository(private val context: Context) {
         context.contentResolver.query(
             Calls.CONTENT_URI,
             arrayOf(
-                Calls._ID, Calls.NUMBER, Calls.CACHED_NAME, Calls.TYPE, Calls.DATE,
-                Calls.DURATION, Calls.CACHED_PHOTO_URI, Calls.NUMBER_PRESENTATION,
+                Calls._ID,
+                Calls.NUMBER,
+                Calls.CACHED_NAME,
+                Calls.TYPE,
+                Calls.DATE,
+                Calls.DURATION,
+                Calls.CACHED_PHOTO_URI,
+                Calls.NUMBER_PRESENTATION,
             ),
-            null, null,
+            null,
+            null,
             "${Calls.DATE} DESC",
         )?.use { cursor ->
             while (cursor.moveToNext() && calls.size < limit) {

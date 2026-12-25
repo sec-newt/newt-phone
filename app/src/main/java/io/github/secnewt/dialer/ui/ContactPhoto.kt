@@ -77,8 +77,14 @@ class ContactsPhotoLoader(private val context: Context) : PhotoLoader {
 
 /** Tokyo Night accents for people without a photo. Dark text on each stays above 7:1. */
 private val AvatarColors = listOf(
-    Color(0xFF7AA2F7), Color(0xFFBB9AF7), Color(0xFF7DCFFF), Color(0xFF9ECE6A),
-    Color(0xFFFF9E64), Color(0xFFF7768E), Color(0xFFE0AF68), Color(0xFF73DACA),
+    Color(0xFF7AA2F7),
+    Color(0xFFBB9AF7),
+    Color(0xFF7DCFFF),
+    Color(0xFF9ECE6A),
+    Color(0xFFFF9E64),
+    Color(0xFFF7768E),
+    Color(0xFFE0AF68),
+    Color(0xFF73DACA),
 )
 private val AvatarText = Color(0xFF0B0C10)
 
