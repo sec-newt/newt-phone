@@ -36,14 +36,14 @@ class VoicemailReceiver : BroadcastReceiver() {
     companion object {
         @Suppress("DEPRECATION")
         fun <T> parcelable(intent: Intent, name: String, type: Class<T>): T? = try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            intent.getParcelableExtra(name, type)
-        } else {
-            type.cast(intent.getParcelableExtra(name))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(name, type)
+            } else {
+                type.cast(intent.getParcelableExtra(name))
+            }
+        } catch (e: RuntimeException) {
+            null // A bad extra from a broken sender: treat it as the default SIM.
         }
-    } catch (e: RuntimeException) {
-        null // A bad extra from a broken sender: treat it as the default SIM.
-    }
     }
 }
 

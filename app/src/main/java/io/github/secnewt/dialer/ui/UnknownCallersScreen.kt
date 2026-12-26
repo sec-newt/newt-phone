@@ -19,9 +19,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -32,11 +32,11 @@ import io.github.secnewt.dialer.screening.SpamSettings
 import io.github.secnewt.ui.NewtChoice
 import io.github.secnewt.ui.NewtLockedRow
 import io.github.secnewt.ui.NewtSettingsCard
+import io.github.secnewt.ui.NewtSummary
 import io.github.secnewt.ui.NewtSwitchRow
 import io.github.secnewt.ui.NewtTone
 import io.github.secnewt.ui.NewtValueRow
 import io.github.secnewt.ui.ScreenHeader
-import io.github.secnewt.ui.NewtSummary
 import io.github.secnewt.ui.neonFieldColors
 import io.github.secnewt.ui.newtContainerColor
 import java.util.Date

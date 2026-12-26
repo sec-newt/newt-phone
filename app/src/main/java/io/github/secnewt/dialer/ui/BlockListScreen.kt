@@ -14,6 +14,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -37,15 +40,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.secnewt.dialer.screening.BlockRule
 import io.github.secnewt.dialer.screening.PhoneNumbers
-import io.github.secnewt.ui.ScreenHeader
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.Icons
-import io.github.secnewt.ui.NewtFonts
-import io.github.secnewt.ui.NewtSettingsCard
 import io.github.secnewt.ui.NewtButton
-import io.github.secnewt.ui.NewtPrimaryButton
+import io.github.secnewt.ui.NewtFonts
 import io.github.secnewt.ui.NewtInfo
+import io.github.secnewt.ui.NewtPrimaryButton
+import io.github.secnewt.ui.NewtSettingsCard
+import io.github.secnewt.ui.ScreenHeader
 import io.github.secnewt.ui.neonFieldColors
 import io.github.secnewt.ui.newtContainerColor
 

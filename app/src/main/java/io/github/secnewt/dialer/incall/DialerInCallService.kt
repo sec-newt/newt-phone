@@ -6,19 +6,18 @@ import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.provider.CallLog
 import android.telecom.Call
-import android.telecom.TelecomManager
 import android.telecom.CallAudioState
 import android.telecom.InCallService
+import android.telecom.TelecomManager
 import io.github.secnewt.dialer.announce.CallAnnouncer
 import io.github.secnewt.dialer.calls.CallPhase
 import io.github.secnewt.dialer.calls.LiveCall
+import io.github.secnewt.dialer.calls.LiveCalls
 import io.github.secnewt.dialer.calls.RingAction
 import io.github.secnewt.dialer.calls.RingRules
 import io.github.secnewt.dialer.calls.RingSituation
 import io.github.secnewt.dialer.screening.SilencedCalls
 import io.github.secnewt.dialer.screening.SpamSettingsStore
-import java.time.LocalTime
-import io.github.secnewt.dialer.calls.LiveCalls
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +27,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalTime
 
 /**
  * Android hands every phone call to this service once the app is the default phone app.

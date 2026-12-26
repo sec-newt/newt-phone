@@ -4,23 +4,27 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.performSemanticsAction
-import androidx.test.core.app.ApplicationProvider
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -33,22 +37,17 @@ import io.github.secnewt.dialer.calls.AudioRoute
 import io.github.secnewt.dialer.calls.AudioState
 import io.github.secnewt.dialer.calls.CallPhase
 import io.github.secnewt.dialer.calls.LiveCall
+import io.github.secnewt.test.assertTextAtLeast
+import io.github.secnewt.ui.NewtLook
+import io.github.secnewt.ui.NewtLookTheme
 import io.github.secnewt.ui.NewtTheme
 import org.junit.Assert.assertEquals
-import io.github.secnewt.test.assertTextAtLeast
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsDisplayed
 import org.junit.Assert.assertTrue
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.assertCountEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import io.github.secnewt.ui.NewtLook
-import io.github.secnewt.ui.NewtLookTheme
 
 /** Screenshots, accessibility checks and taps for the incoming-call and in-call screens. */
 @RunWith(AndroidJUnit4::class)
@@ -63,8 +62,12 @@ class InCallScreensTest {
     private val now = 1_800_000_000_000L
 
     private val mom = LiveCall(
-        id = "call-1", number = "5550197731", name = "Mom", phase = CallPhase.ACTIVE,
-        connectedAtMillis = now - 125_000, canHold = true,
+        id = "call-1",
+        number = "5550197731",
+        name = "Mom",
+        phase = CallPhase.ACTIVE,
+        connectedAtMillis = now - 125_000,
+        canHold = true,
     )
     private val unknown = LiveCall(id = "call-2", number = "+1 972-555-0142", name = null, phase = CallPhase.RINGING)
 
@@ -76,7 +79,7 @@ class InCallScreensTest {
         composeRule.onRoot().checkRoboAccessibility(
             RoborazziATFAccessibilityCheckOptions(
                 failureLevel = RoborazziATFAccessibilityChecker.CheckLevel.Warning,
-            )
+            ),
         )
         composeRule.assertTextAtLeast(16f)
     }
@@ -391,9 +394,15 @@ class InCallScreensTest {
         )
         Screen(
             LiveCall(
-                id = "conf", number = null, name = null, phase = CallPhase.ACTIVE,
-                connectedAtMillis = now - 61_000, canHold = true, isConference = true, participants = people,
-            )
+                id = "conf",
+                number = null,
+                name = null,
+                phase = CallPhase.ACTIVE,
+                connectedAtMillis = now - 61_000,
+                canHold = true,
+                isConference = true,
+                participants = people,
+            ),
         )
     }
 

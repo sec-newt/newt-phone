@@ -73,7 +73,7 @@ class SpamSettingsStore(private val prefs: SharedPreferences) {
                 when (rule) {
                     is BlockRule.Number -> JSONObject().put("type", TYPE_NUMBER).put("value", rule.number)
                     is BlockRule.StartsWith -> JSONObject().put("type", TYPE_STARTS_WITH).put("value", rule.digits)
-                }
+                },
             )
         }
         prefs.edit().putString(KEY_BLOCK_RULES, array.toString()).apply()

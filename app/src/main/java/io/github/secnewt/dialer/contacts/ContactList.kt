@@ -34,9 +34,11 @@ object ContactList {
         val digits = text.filter { it.isDigit() }
         return contacts.filter { contact ->
             contact.name.contains(text, ignoreCase = true) ||
-                (digits.length >= 3 && contact.phones.any { phone ->
-                    PhoneNumbers.normalize(phone.number)?.contains(PhoneNumbers.normalize(digits) ?: digits) == true
-                })
+                (
+                    digits.length >= 3 && contact.phones.any { phone ->
+                        PhoneNumbers.normalize(phone.number)?.contains(PhoneNumbers.normalize(digits) ?: digits) == true
+                    }
+                    )
         }
     }
 

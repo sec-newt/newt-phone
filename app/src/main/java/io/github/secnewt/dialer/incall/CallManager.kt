@@ -1,8 +1,8 @@
 package io.github.secnewt.dialer.incall
 
-import android.os.Build
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Build
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService

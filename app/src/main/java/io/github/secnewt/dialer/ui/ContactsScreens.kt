@@ -1,9 +1,9 @@
 package io.github.secnewt.dialer.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,10 +22,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Edit
@@ -33,7 +32,6 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -44,6 +42,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,18 +52,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.graphics.vector.ImageVector
-import io.github.secnewt.ui.NewtTone
-import io.github.secnewt.ui.color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,17 +71,20 @@ import io.github.secnewt.dialer.contacts.ContactList
 import io.github.secnewt.dialer.contacts.Dnd
 import io.github.secnewt.dialer.contacts.DndCalls
 import io.github.secnewt.dialer.contacts.PhoneEntry
-import io.github.secnewt.ui.NewtFonts
-import io.github.secnewt.ui.ScreenHeader
-import io.github.secnewt.ui.NewtPrimaryButton
-import io.github.secnewt.ui.NewtSwitchRow
-import io.github.secnewt.ui.NewtSettingsCard
 import io.github.secnewt.ui.CardTitle
-import io.github.secnewt.ui.neonOutline
-import io.github.secnewt.ui.neonFieldColors
-import io.github.secnewt.ui.TabHeader
+import io.github.secnewt.ui.NewtFonts
+import io.github.secnewt.ui.NewtPrimaryButton
+import io.github.secnewt.ui.NewtSettingsCard
+import io.github.secnewt.ui.NewtSwitchRow
+import io.github.secnewt.ui.NewtTone
+import io.github.secnewt.ui.ScreenHeader
 import io.github.secnewt.ui.StarOutline
+import io.github.secnewt.ui.TabHeader
+import io.github.secnewt.ui.color
+import io.github.secnewt.ui.neonFieldColors
+import io.github.secnewt.ui.neonOutline
 import io.github.secnewt.ui.newtContainerColor
+import androidx.compose.foundation.lazy.grid.items as gridItems
 
 /**
  * Starred contacts as a grid of photo tiles: tap a tile to call, hold it for more. Above them, a
@@ -222,7 +222,10 @@ private fun FavoriteTile(
             )
             .semantics {
                 customActions = actions.map { action ->
-                    CustomAccessibilityAction(action.label) { run(action); true }
+                    CustomAccessibilityAction(action.label) {
+                        run(action)
+                        true
+                    }
                 }
             },
     ) {
@@ -568,7 +571,10 @@ private fun OutlinedActionButton(
             .clearAndSetSemantics {
                 contentDescription = spoken
                 role = Role.Button
-                onClick { onClick(); true }
+                onClick {
+                    onClick()
+                    true
+                }
             }
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {

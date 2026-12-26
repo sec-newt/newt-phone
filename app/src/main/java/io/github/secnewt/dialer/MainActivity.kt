@@ -1,25 +1,24 @@
 package io.github.secnewt.dialer
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
+import android.content.ContentUris
 import android.content.Intent
-import androidx.core.content.edit
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.ToneGenerator
-import android.content.ContentUris
 import android.net.Uri
-import android.provider.ContactsContract
-import android.widget.Toast
 import android.os.Build
 import android.os.Bundle
-import android.annotation.SuppressLint
+import android.provider.ContactsContract
+import android.provider.Settings
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
-import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,8 +27,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -46,56 +45,57 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
-import io.github.secnewt.dialer.calls.CallGroup
-import io.github.secnewt.dialer.calls.CallHistory
-import io.github.secnewt.dialer.calls.CallLogRepository
-import io.github.secnewt.dialer.calls.CallStart
-import io.github.secnewt.dialer.calls.Caller
-import io.github.secnewt.dialer.calls.CallPhase
-import io.github.secnewt.dialer.calls.CallHistoryRequest
-import io.github.secnewt.dialer.calls.ContactSearchRequest
-import io.github.secnewt.dialer.calls.Dialpad
-import io.github.secnewt.dialer.calls.LiveCalls
-import io.github.secnewt.dialer.calls.RingSettings
-import io.github.secnewt.dialer.incall.CallManager
-import io.github.secnewt.dialer.incall.InCallActivity
 import io.github.secnewt.dialer.announce.AnnounceMode
 import io.github.secnewt.dialer.announce.AnnounceSettings
 import io.github.secnewt.dialer.announce.Announcement
 import io.github.secnewt.dialer.announce.CallAnnouncer
+import io.github.secnewt.dialer.calls.CallGroup
+import io.github.secnewt.dialer.calls.CallHistory
+import io.github.secnewt.dialer.calls.CallHistoryRequest
+import io.github.secnewt.dialer.calls.CallLogRepository
+import io.github.secnewt.dialer.calls.CallPhase
+import io.github.secnewt.dialer.calls.CallStart
+import io.github.secnewt.dialer.calls.Caller
+import io.github.secnewt.dialer.calls.ContactSearchRequest
+import io.github.secnewt.dialer.calls.Dialpad
+import io.github.secnewt.dialer.calls.LiveCalls
+import io.github.secnewt.dialer.calls.RingSettings
 import io.github.secnewt.dialer.contacts.Contact
 import io.github.secnewt.dialer.contacts.ContactList
 import io.github.secnewt.dialer.contacts.ContactsRepository
 import io.github.secnewt.dialer.contacts.DndCalls
+import io.github.secnewt.dialer.incall.CallManager
+import io.github.secnewt.dialer.incall.InCallActivity
 import io.github.secnewt.dialer.screening.BlockList
 import io.github.secnewt.dialer.screening.BlockRule
 import io.github.secnewt.dialer.screening.BlockSync
-import io.github.secnewt.dialer.screening.SystemBlockList
 import io.github.secnewt.dialer.screening.PhoneNumbers
 import io.github.secnewt.dialer.screening.ScreenedCall
 import io.github.secnewt.dialer.screening.ScreeningLog
 import io.github.secnewt.dialer.screening.SpamSettings
 import io.github.secnewt.dialer.screening.SpamSettingsStore
+import io.github.secnewt.dialer.screening.SystemBlockList
 import io.github.secnewt.dialer.ui.BlockListScreen
 import io.github.secnewt.dialer.ui.ContactDetailScreen
 import io.github.secnewt.dialer.ui.ContactsPhotoLoader
-import io.github.secnewt.dialer.ui.LocalPhotoLoader
 import io.github.secnewt.dialer.ui.ContactsScreen
+import io.github.secnewt.dialer.ui.DialerTabBar
 import io.github.secnewt.dialer.ui.DialpadIcon
 import io.github.secnewt.dialer.ui.DialpadScreen
+import io.github.secnewt.dialer.ui.FavoritesScreen
+import io.github.secnewt.dialer.ui.LocalPhotoLoader
 import io.github.secnewt.dialer.ui.NumberAction
-import io.github.secnewt.dialer.ui.clipboardText
-import io.github.secnewt.dialer.ui.copyNumber
 import io.github.secnewt.dialer.ui.RecentsScreen
 import io.github.secnewt.dialer.ui.ReturnToCallBar
-import io.github.secnewt.dialer.ui.DialerTabBar
-import io.github.secnewt.dialer.ui.FavoritesScreen
 import io.github.secnewt.dialer.ui.SpamProtectionScreen
 import io.github.secnewt.dialer.ui.SpamSettingsScreen
-import io.github.secnewt.dialer.ui.UnknownCallersScreen
 import io.github.secnewt.dialer.ui.SystemSetting
 import io.github.secnewt.dialer.ui.Tab
+import io.github.secnewt.dialer.ui.UnknownCallersScreen
+import io.github.secnewt.dialer.ui.clipboardText
+import io.github.secnewt.dialer.ui.copyNumber
 import io.github.secnewt.dialer.voicemail.VoicemailNotifier
 import io.github.secnewt.dialer.voicemail.VoicemailReceiver
 import io.github.secnewt.ui.NewtLookTheme
@@ -154,8 +154,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private val requestCallLog = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        callMessage = if (granted) null else "Call history access wasn't allowed. If no question appeared, turn on " +
-            "Call logs in Settings, Apps, ${getString(R.string.app_name)}, Permissions."
+        callMessage = if (granted) {
+            null
+        } else {
+            "Call history access wasn't allowed. If no question appeared, turn on " +
+                "Call logs in Settings, Apps, ${getString(R.string.app_name)}, Permissions."
+        }
         refreshCallLog()
     }
 
@@ -234,10 +238,10 @@ class MainActivity : ComponentActivity() {
                         var contactQuery by rememberSaveable { mutableStateOf("") }
                         var dialNumber by rememberSaveable { mutableStateOf("") }
                         val requestRole = rememberLauncherForActivityResult(
-                            ActivityResultContracts.StartActivityForResult()
+                            ActivityResultContracts.StartActivityForResult(),
                         ) { refresh() }
                         val requestPhoneAppRole = rememberLauncherForActivityResult(
-                            ActivityResultContracts.StartActivityForResult()
+                            ActivityResultContracts.StartActivityForResult(),
                         ) {
                             refresh()
                             phoneAppDenied = !phoneAppRoleHeld
@@ -274,7 +278,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         val requestAnnouncePermissions = rememberLauncherForActivityResult(
-                            ActivityResultContracts.RequestMultiplePermissions()
+                            ActivityResultContracts.RequestMultiplePermissions(),
                         ) { results ->
                             val mode = pendingAnnounceMode
                             pendingAnnounceMode = null
@@ -287,12 +291,12 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         val requestContactsPermissions = rememberLauncherForActivityResult(
-                            ActivityResultContracts.RequestMultiplePermissions()
+                            ActivityResultContracts.RequestMultiplePermissions(),
                         ) { results ->
                             if (results.values.all { it }) {
                                 contactsMessage = null
                                 refreshContacts()
-            refreshCallLog()
+                                refreshCallLog()
                             } else {
                                 contactsMessage = "Contacts access wasn't allowed. If no question appeared, turn on " +
                                     "Contacts in Settings, Apps, ${getString(R.string.app_name)}, Permissions."
@@ -426,10 +430,10 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                             Screen.UNKNOWN_CALLERS -> UnknownCallersScreen(
-                                    settings = settings,
-                                    onSettingsChange = ::updateSettings,
-                                    onBack = { screen = Screen.SETTINGS },
-                                )
+                                settings = settings,
+                                onSettingsChange = ::updateSettings,
+                                onBack = { screen = Screen.SETTINGS },
+                            )
                             Screen.SPAM -> SpamProtectionScreen(
                                 roleHeld = screeningRoleHeld,
                                 recentCalls = recentCalls,
@@ -535,7 +539,9 @@ class MainActivity : ComponentActivity() {
             openSystemSetting(SystemSetting.VOICEMAIL)
         } else {
             voicemailAccount = VoicemailReceiver.parcelable(
-                intent, VoicemailNotifier.EXTRA_ACCOUNT, PhoneAccountHandle::class.java,
+                intent,
+                VoicemailNotifier.EXTRA_ACCOUNT,
+                PhoneAccountHandle::class.java,
             )
             // Same path as holding 1 on the dialpad, including asking to make calls the first time.
             call(VOICEMAIL)

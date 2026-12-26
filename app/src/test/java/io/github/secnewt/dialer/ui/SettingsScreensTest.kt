@@ -1,17 +1,24 @@
 package io.github.secnewt.dialer.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -23,27 +30,20 @@ import io.github.secnewt.dialer.announce.AnnounceMode
 import io.github.secnewt.dialer.announce.AnnounceSettings
 import io.github.secnewt.dialer.calls.QuietHours
 import io.github.secnewt.dialer.calls.RingSettings
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import io.github.secnewt.dialer.screening.BlockRule
 import io.github.secnewt.dialer.screening.CallAction
 import io.github.secnewt.dialer.screening.ProtectionLevel
 import io.github.secnewt.dialer.screening.SpamSettings
-import io.github.secnewt.ui.NewtTheme
-import androidx.compose.ui.test.onNodeWithContentDescription
+import io.github.secnewt.ui.NewtLook
+import io.github.secnewt.ui.NewtLookTheme
 import io.github.secnewt.ui.NewtSettingsCard
+import io.github.secnewt.ui.NewtTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import io.github.secnewt.ui.NewtLook
-import io.github.secnewt.ui.NewtLookTheme
 
 /** Screenshots and accessibility checks for the settings and block list screens. */
 @RunWith(AndroidJUnit4::class)
@@ -108,19 +108,29 @@ class SettingsScreensTest {
 
     @Test
     fun settingsSpamCardLargestFont() = composeRule.renderScreen(
-        "settings_spam-card_light_font200", dark = false, fontScale = 2f, scrollTo = "Unknown callers", contrastFalseAlarm = "Watch",
+        "settings_spam-card_light_font200",
+        dark = false,
+        fontScale = 2f,
+        scrollTo = "Unknown callers",
+        contrastFalseAlarm = "Watch",
     ) { Settings(custom) }
 
     @Test
     fun settingsPhoneCardDark() = composeRule.renderScreen(
-        "settings_phone-card_dark", dark = true, scrollTo = "Hearing aids and TTY", contrastFalseAlarm = "Watch",
+        "settings_phone-card_dark",
+        dark = true,
+        scrollTo = "Hearing aids and TTY",
+        contrastFalseAlarm = "Watch",
     ) {
         Settings(SpamSettings())
     }
 
     @Test
     fun settingsPhoneCardLargestFont() = composeRule.renderScreen(
-        "settings_phone-card_light_font200", dark = false, fontScale = 2f, scrollTo = "Hearing aids and TTY",
+        "settings_phone-card_light_font200",
+        dark = false,
+        fontScale = 2f,
+        scrollTo = "Hearing aids and TTY",
     ) { Settings(SpamSettings()) }
 
     @Test
@@ -161,7 +171,11 @@ class SettingsScreensTest {
     @Test
     fun settingsNotPhoneAppYetDark() = render("settings_phone-app-off_dark", dark = true) {
         SpamSettingsScreen(
-            SpamSettings(), blockListSize = 0, onSettingsChange = {}, onOpenBlockList = {}, onBack = {},
+            SpamSettings(),
+            blockListSize = 0,
+            onSettingsChange = {},
+            onOpenBlockList = {},
+            onBack = {},
             isPhoneApp = false,
         )
     }
@@ -169,7 +183,11 @@ class SettingsScreensTest {
     @Test
     fun settingsIsPhoneAppLight() = render("settings_phone-app-on_light", dark = false) {
         SpamSettingsScreen(
-            SpamSettings(), blockListSize = 0, onSettingsChange = {}, onOpenBlockList = {}, onBack = {},
+            SpamSettings(),
+            blockListSize = 0,
+            onSettingsChange = {},
+            onOpenBlockList = {},
+            onBack = {},
             isPhoneApp = true,
         )
     }
@@ -180,8 +198,13 @@ class SettingsScreensTest {
         composeRule.setContent {
             NewtTheme(darkTheme = true) {
                 SpamSettingsScreen(
-                    SpamSettings(), blockListSize = 0, onSettingsChange = {}, onOpenBlockList = {}, onBack = {},
-                    isPhoneApp = false, onMakePhoneApp = { asked++ },
+                    SpamSettings(),
+                    blockListSize = 0,
+                    onSettingsChange = {},
+                    onOpenBlockList = {},
+                    onBack = {},
+                    isPhoneApp = false,
+                    onMakePhoneApp = { asked++ },
                 )
             }
         }
@@ -192,8 +215,13 @@ class SettingsScreensTest {
     @Test
     fun settingsPhoneAppDeniedLargestFont() = render("settings_phone-app-denied_dark_font200", dark = true, fontScale = 2f) {
         SpamSettingsScreen(
-            SpamSettings(), blockListSize = 0, onSettingsChange = {}, onOpenBlockList = {}, onBack = {},
-            isPhoneApp = false, phoneAppDenied = true,
+            SpamSettings(),
+            blockListSize = 0,
+            onSettingsChange = {},
+            onOpenBlockList = {},
+            onBack = {},
+            isPhoneApp = false,
+            phoneAppDenied = true,
         )
     }
 
@@ -203,8 +231,14 @@ class SettingsScreensTest {
         composeRule.setContent {
             NewtTheme(darkTheme = true) {
                 SpamSettingsScreen(
-                    SpamSettings(), blockListSize = 0, onSettingsChange = {}, onOpenBlockList = {}, onBack = {},
-                    isPhoneApp = false, phoneAppDenied = true, onOpenSystemSetting = { opened += it },
+                    SpamSettings(),
+                    blockListSize = 0,
+                    onSettingsChange = {},
+                    onOpenBlockList = {},
+                    onBack = {},
+                    isPhoneApp = false,
+                    phoneAppDenied = true,
+                    onOpenSystemSetting = { opened += it },
                 )
             }
         }
@@ -218,7 +252,11 @@ class SettingsScreensTest {
         composeRule.setContent {
             NewtTheme(darkTheme = false) {
                 SpamSettingsScreen(
-                    SpamSettings(), blockListSize = 0, onSettingsChange = {}, onOpenBlockList = {}, onBack = {},
+                    SpamSettings(),
+                    blockListSize = 0,
+                    onSettingsChange = {},
+                    onOpenBlockList = {},
+                    onBack = {},
                     announce = AnnounceSettings(mode = AnnounceMode.ALWAYS),
                     onOpenSystemSetting = { opened += it },
                 )
@@ -240,7 +278,11 @@ class SettingsScreensTest {
         composeRule.setContent {
             NewtTheme(darkTheme = true) {
                 SpamSettingsScreen(
-                    SpamSettings(), blockListSize = 0, onSettingsChange = {}, onOpenBlockList = {}, onBack = {},
+                    SpamSettings(),
+                    blockListSize = 0,
+                    onSettingsChange = {},
+                    onOpenBlockList = {},
+                    onBack = {},
                     announce = AnnounceSettings(mode = AnnounceMode.ALWAYS),
                     onRepeatChange = { changes += it },
                 )
@@ -257,8 +299,13 @@ class SettingsScreensTest {
         composeRule.setContent {
             NewtTheme(darkTheme = true) {
                 SpamSettingsScreen(
-                    SpamSettings(), blockListSize = 0, onSettingsChange = {}, onOpenBlockList = {}, onBack = {},
-                    keypadTones = true, onKeypadTonesChange = { changes += it },
+                    SpamSettings(),
+                    blockListSize = 0,
+                    onSettingsChange = {},
+                    onOpenBlockList = {},
+                    onBack = {},
+                    keypadTones = true,
+                    onKeypadTonesChange = { changes += it },
                 )
             }
         }
@@ -332,7 +379,11 @@ class SettingsScreensTest {
         val modes = mutableListOf<AnnounceMode>()
         showSettings {
             SpamSettingsScreen(
-                SpamSettings(), blockListSize = 0, onSettingsChange = {}, onOpenBlockList = {}, onBack = {},
+                SpamSettings(),
+                blockListSize = 0,
+                onSettingsChange = {},
+                onOpenBlockList = {},
+                onBack = {},
                 onAnnounceModeChange = { modes += it },
             )
         }
@@ -353,7 +404,11 @@ class SettingsScreensTest {
         var opened = 0
         showSettings {
             SpamSettingsScreen(
-                SpamSettings(), blockListSize = 0, onSettingsChange = {}, onOpenBlockList = {}, onBack = {},
+                SpamSettings(),
+                blockListSize = 0,
+                onSettingsChange = {},
+                onOpenBlockList = {},
+                onBack = {},
                 onOpenUnknownCallers = { opened++ },
             )
         }

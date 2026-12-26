@@ -2,19 +2,6 @@ package io.github.secnewt.dialer.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.customActions
-import io.github.secnewt.ui.NewtRuleHeading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -22,15 +9,27 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,6 +41,7 @@ import io.github.secnewt.dialer.screening.ScreenedCall
 import io.github.secnewt.dialer.screening.Verification
 import io.github.secnewt.ui.NewtFonts
 import io.github.secnewt.ui.NewtPrimaryButton
+import io.github.secnewt.ui.NewtRuleHeading
 import io.github.secnewt.ui.NewtStateChip
 import io.github.secnewt.ui.NewtSummary
 import io.github.secnewt.ui.NewtTone
@@ -135,7 +135,7 @@ fun SpamProtectionScreen(
                 days.forEach { (day, calls) ->
                     item(key = day.toString()) { NewtRuleHeading(dayTitle(day, now)) }
                     calls.forEachIndexed { index, call ->
-                        item(key = "${day}-${call.timeMillis}-$index") {
+                        item(key = "$day-${call.timeMillis}-$index") {
                             val blockedBy = call.number?.let { BlockList.match(blockRules, it) }
                             CallRow(
                                 call,
@@ -252,7 +252,10 @@ private fun CallRow(
                         )
                         .semantics {
                             customActions = actions.map { action ->
-                                CustomAccessibilityAction(action.label) { onAction(action, number); true }
+                                CustomAccessibilityAction(action.label) {
+                                    onAction(action, number)
+                                    true
+                                }
                             }
                         }
                 } else {

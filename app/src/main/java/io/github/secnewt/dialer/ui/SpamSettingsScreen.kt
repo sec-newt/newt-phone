@@ -1,9 +1,6 @@
 package io.github.secnewt.dialer.ui
 
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,13 +11,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -38,14 +38,14 @@ import io.github.secnewt.dialer.calls.RingSettings
 import io.github.secnewt.dialer.screening.CallAction
 import io.github.secnewt.dialer.screening.ProtectionLevel
 import io.github.secnewt.dialer.screening.SpamSettings
-import io.github.secnewt.ui.ScreenHeader
-import io.github.secnewt.ui.NewtPrimaryButton
 import io.github.secnewt.ui.NewtButton
-import io.github.secnewt.ui.NewtSwitchRow
-import io.github.secnewt.ui.NewtValueRow
 import io.github.secnewt.ui.NewtChoice
+import io.github.secnewt.ui.NewtPrimaryButton
 import io.github.secnewt.ui.NewtSettingsCard
 import io.github.secnewt.ui.NewtSummary
+import io.github.secnewt.ui.NewtSwitchRow
+import io.github.secnewt.ui.NewtValueRow
+import io.github.secnewt.ui.ScreenHeader
 import io.github.secnewt.ui.newtContainerColor
 
 @Composable

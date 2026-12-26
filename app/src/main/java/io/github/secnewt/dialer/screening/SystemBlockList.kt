@@ -19,7 +19,11 @@ class SystemBlockList(private val context: Context) {
 
     fun numbers(): List<String> = try {
         context.contentResolver.query(
-            BlockedNumbers.CONTENT_URI, arrayOf(BlockedNumbers.COLUMN_ORIGINAL_NUMBER), null, null, null,
+            BlockedNumbers.CONTENT_URI,
+            arrayOf(BlockedNumbers.COLUMN_ORIGINAL_NUMBER),
+            null,
+            null,
+            null,
         )?.use { cursor ->
             buildList { while (cursor.moveToNext()) cursor.getString(0)?.let(::add) }
         }.orEmpty()

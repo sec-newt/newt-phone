@@ -3,9 +3,9 @@ package io.github.secnewt.dialer.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
@@ -60,7 +60,7 @@ fun ComposeContentTestRule.renderScreen(
                 suppressions = contrastFalseAlarmOn(contrastFalseAlarm),
             ),
             failureLevel = RoborazziATFAccessibilityChecker.CheckLevel.Warning,
-        )
+        ),
     )
     if (fontScale == 1f) assertTextAtLeast(16f)
 }

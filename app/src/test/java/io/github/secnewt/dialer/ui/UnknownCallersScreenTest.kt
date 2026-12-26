@@ -81,7 +81,10 @@ class UnknownCallersScreenTest {
 
     @Test
     fun letThroughLargestFont() = composeRule.renderScreen(
-        "unknown-callers_let-through_light_font200", dark = false, fontScale = 2f, scrollTo = "Expecting a call",
+        "unknown-callers_let-through_light_font200",
+        dark = false,
+        fontScale = 2f,
+        scrollTo = "Expecting a call",
     ) { UnknownCallersScreen(custom, onSettingsChange = {}, onBack = {}, nowMillis = NOW) }
 
     // Behavior
@@ -162,7 +165,6 @@ class UnknownCallersScreenTest {
         composeRule.onNodeWithContentDescription("Back").performClick()
         assertEquals(1, back)
     }
-
 
     @Test
     fun watchModeSaysRulesAreNotEnforced() {
